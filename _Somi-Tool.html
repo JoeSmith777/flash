@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonstige Mitarbeit – Notizen</title>
+<style>
+/* ---------- Gemeinsame Hilfsfarben (helle Themen) ---------- */
+:root {
+  --input-bg:#ffffff; --notes-bg:#fafafa;
+  --abs-bg:#f1f1f1; --abs-text:#666666; --abs-border:#dddddd;
+  --unex-bg:#fbe9e9; --unex-text:#9a2d2d; --unex-border:#efc6c6;
+  --ok:#2c7a3c; --bad:#b03a3a; --danger:#b03a3a;
+}
+/* ---------- Farbschemata ---------- */
+:root, [data-theme="blau"] {
+  --primary:#2f5d8a; --primary-dark:#1f4266; --strong:#1f4266; --primary-soft:#e6eef7; --header:#2f5d8a;
+  --accent:#4a86c5; --bg:#f4f7fb; --card:#ffffff; --text:#1d2733; --muted:#5d6b7a;
+  --done:#2f5d8a; --done-text:#ffffff; --open:#fbfcfe; --border:#d3dce6;
+  --warn-bg:#e6eef7; --warn-border:#2f5d8a; --warn-text:#2f5d8a;
+
+}
+[data-theme="gruen"] {
+  --primary:#3d7a4f; --primary-dark:#2a5a38; --strong:#2a5a38; --primary-soft:#e7f3ea; --header:#3d7a4f;
+  --accent:#5fa070; --bg:#f4f8f4; --card:#ffffff; --text:#1e2b22; --muted:#5a6b5f;
+  --done:#3d7a4f; --done-text:#ffffff; --open:#fbfdfb; --border:#d2e0d5;
+  --warn-bg:#e7f3ea; --warn-border:#3d7a4f; --warn-text:#3d7a4f;
+}
+[data-theme="petrol"] {
+  --primary:#1f6f78; --primary-dark:#134e55; --strong:#134e55; --primary-soft:#e2f1f2; --header:#1f6f78;
+  --accent:#3a9aa5; --bg:#f2f7f8; --card:#ffffff; --text:#17292c; --muted:#55696c;
+  --done:#1f6f78; --done-text:#ffffff; --open:#fafdfd; --border:#cfe0e2;
+  --warn-bg:#e2f1f2; --warn-border:#1f6f78; --warn-text:#1f6f78;
+}
+[data-theme="sand"] {
+  --primary:#8a6a3d; --primary-dark:#644b27; --strong:#644b27; --primary-soft:#f5eee2; --header:#8a6a3d;
+  --accent:#b8945c; --bg:#faf7f1; --card:#fffdf9; --text:#2e261b; --muted:#6e6353;
+  --done:#8a6a3d; --done-text:#ffffff; --open:#fffefb; --border:#e4d9c6;
+  --warn-bg:#f5eee2; --warn-border:#8a6a3d; --warn-text:#8a6a3d;
+}
+[data-theme="dunkel"] {
+  color-scheme:dark;
+  --primary:#4a7bb5; --primary-dark:#3a6396; --strong:#a9c8f0; --primary-soft:#26313f; --header:#232a34;
+  --accent:#6c9bd6; --bg:#161a20; --card:#1f242c; --text:#e3e7ec; --muted:#9aa5b1;
+  --done:#4a7bb5; --done-text:#ffffff; --open:#232931; --border:#38414d;
+  --input-bg:#151920; --notes-bg:#1a1f26;
+  --warn-bg:#26313f; --warn-border:#4a7bb5; --warn-text:#a83a3a;
+  --abs-bg:#2c3138; --abs-text:#b5bcc5; --abs-border:#46505c;
+  --unex-bg:#3d2224; --unex-text:#f0b4b4; --unex-border:#6b3a3d;
+  --ok:#7fcf8f; --bad:#f08c8c; --danger:#a83a3a;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+header { background:var(--header); color:#fff; padding:14px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+header h1 { margin:0; font-size:1.3rem; font-weight:600; }
+header .sub { font-size:.9rem; opacity:.85; }
+.headtools { display:flex; flex-wrap:nowrap; gap:16px; align-items:center; flex:1; white-space:nowrap; }
+.storebox { display:flex; gap:6px; align-items:center; font-size:.85rem; }
+.storebox select { width:auto; min-width:150px; padding:5px 8px; font-size:.85rem; border-radius:6px; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.15); color:#fff; }
+.storebox select option { color:#1d2733; background:#fff; }
+.themes { display:flex; gap:6px; align-items:center; font-size:.85rem; margin-left:auto; }
+.themes button { width:26px; height:26px; border-radius:50%; border:2px solid #fff; cursor:pointer; }
+.themes button.active { outline:3px solid rgba(255,255,255,.6); }
+/* ---------- Schritt-Navigation ---------- */
+nav.steps { display:flex; flex-wrap:wrap; gap:4px; padding:12px 24px; background:var(--card); border-bottom:1px solid var(--border); }
+nav.steps button { flex:1; min-width:150px; border:none; background:transparent; padding:10px 12px; border-radius:8px; cursor:pointer; text-align:left; color:var(--muted); font-size:.95rem; display:flex; gap:10px; align-items:center; }
+nav.steps button .num { width:28px; height:28px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:600; flex-shrink:0; }
+nav.steps button.done .num { background:var(--done); border-color:var(--done); color:var(--done-text); }
+nav.steps button.active { background:var(--primary-soft); color:var(--strong); font-weight:600; }
+nav.steps button.active .num { border-color:var(--primary); }
+main { max-width:1400px; margin:0 auto; padding:24px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.card h2 { margin-top:0; color:var(--strong); font-size:1.2rem; }
+.hint { color:var(--muted); font-size:.8rem; font-style: italic; background:var(--primary-soft); border-left:8px solid var(--primary); padding:10px 14px; border-radius:6px; margin:10px 0 16px; }
+.warn { background:var(--warn-bg); border-left-color:var(--warn-border); color:var(--warn-text); }
+label { display:block; font-weight:600; margin:10px 0 4px; font-size:.92rem; }
+input[type=text], input[type=date], input[type=number], textarea, select { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; font:inherit; background:var(--input-bg); color:var(--text); }
+textarea { resize:vertical; }
+input[type=text], input[type=date], input[type=number], select { height:40px; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.btn { background:var(--primary); color:#fff; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; font:inherit; font-weight:600; }
+.btn:hover { background:var(--primary-dark); }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn.secondary { background:var(--primary-soft); color:var(--strong); }
+.btn.danger { background:var(--danger); }
+.btn.small { padding:5px 10px; font-size:.85rem; font-weight:500; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+/* ---------- Tabelle ---------- */
+.tablewrap { overflow-x:auto; }
+table.overview { border-collapse:separate; border-spacing:0; width:100%; font-size:.92rem; }
+table.overview th, table.overview td { padding:6px 8px; border-bottom:1px solid var(--border); text-align:center; white-space:nowrap; }
+table.overview th:first-child, table.overview td:first-child { text-align:left; position:sticky; left:0; background:var(--card); z-index:1; }
+table.overview thead th { background:var(--primary-soft); color:var(--strong); vertical-align:bottom; }
+.colhead { cursor:pointer; min-width:92px; border-radius:6px; padding:4px; }
+.colhead:hover { background:rgba(127,127,127,.12); }
+.colhead .type { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; }
+.colhead .date { font-weight:600; }
+.colhead .topic { font-size:.75rem; font-weight:400; max-width:110px; overflow:hidden; text-overflow:ellipsis; margin:0 auto; }
+.bar { height:5px; background:var(--border); border-radius:3px; margin-top:4px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--done); }
+.cell { display:inline-flex; align-items:center; justify-content:center; min-width:52px; height:32px; border-radius:7px; font-weight:600; cursor:pointer; }
+.cell.done { background:var(--done); color:var(--done-text); }
+.cell.done::before { content:"✓ "; font-weight:400; opacity:.8; margin-right:2px; }
+.cell.open { background:var(--open); border:2px dashed var(--border); color:var(--muted); font-weight:400; }
+.cell.partial { background:var(--primary-soft); border:2px solid var(--accent); color:var(--strong); }
+.cell.abs { background:var(--abs-bg); color:var(--abs-text); border:1px solid var(--abs-border); }
+.cell.unex { background:var(--unex-bg); color:var(--unex-text); border:1px solid var(--unex-border); }
+.cell.skip { background:transparent; color:var(--muted); border:1px dotted var(--border); }
+.pts { font-weight:700; color:var(--strong); }
+.legend { display:flex; flex-wrap:wrap; gap:16px; font-size:.85rem; color:var(--muted); margin-top:10px; }
+.legend .cell { min-width:38px; height:24px; cursor:default; font-size:.8rem; }
+/* ---------- Overlay ---------- */
+.overlay { position:fixed; inset:0; background:rgba(10,15,20,.55); display:none; align-items:flex-start; justify-content:center; z-index:50; overflow-y:auto; padding:30px 12px; }
+.overlay.show { display:flex; }
+.modal { background:var(--card); color:var(--text); border-radius:14px; width:100%; max-width:820px; padding:24px 28px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+.modal h2 { margin-top:0; color:var(--strong); }
+.typechoice { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.typechoice button { border:2px solid var(--border); background:var(--input-bg); color:var(--text); border-radius:10px; padding:14px; cursor:pointer; text-align:left; font:inherit; }
+.typechoice button b { display:block; color:var(--strong); }
+.typechoice button small { color:var(--muted); }
+.typechoice button.active { border-color:var(--primary); background:var(--primary-soft); }
+.progress { display:flex; align-items:center; gap:12px; margin:8px 0 16px; }
+.progress .bar { flex:1; height:10px; }
+.studentname { font-size:1.5rem; font-weight:700; color:var(--strong); margin:4px 0; }
+.scale { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 14px; }
+.scale button { width:40px; height:38px; border:1px solid var(--border); background:var(--open); border-radius:7px; cursor:pointer; font:inherit; font-weight:600; color:var(--text); }
+.scale button:hover { border-color:var(--primary); }
+.scale button.sel { background:var(--done); color:var(--done-text); border-color:var(--done); }
+.scale button .g { display:block; font-size:.62rem; font-weight:400; opacity:.75; line-height:1; }
+/* Vereinfachte Skala */
+.optbtns { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 14px; }
+.optbtns button { border:1px solid var(--border); background:var(--open); color:var(--text); border-radius:8px; padding:8px 12px; cursor:pointer; font:inherit; font-size:.9rem; text-align:left; }
+.optbtns button:hover { border-color:var(--primary); }
+.optbtns button small { display:block; font-size:.72rem; color:var(--muted); }
+.optbtns button.sel { background:var(--done); color:var(--done-text); border-color:var(--done); }
+.optbtns button.sel small { color:var(--done-text); opacity:.85; }
+.simplegroup { border:1px solid var(--border); border-radius:10px; padding:4px 14px 2px; margin-bottom:12px; }
+.simplegroup.optional { border-style:dashed; }
+.subhead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.subhead .val { font-size:.9rem; color:var(--muted); }
+.statusbtns { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px; }
+.statusbtns button { border:1px solid var(--border); background:var(--input-bg); color:var(--text); border-radius:20px; padding:6px 14px; cursor:pointer; font:inherit; font-size:.88rem; }
+.statusbtns button.sel { background:var(--primary); color:#fff; border-color:var(--primary); }
+.minilist { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0; }
+.minilist span { width:14px; height:14px; border-radius:3px; background:var(--border); cursor:pointer; }
+.minilist span.d { background:var(--done); }
+.minilist span.cur { outline:2px solid var(--text); }
+/* ---------- Ergebnisse ---------- */
+.results { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+/* ---------- Notenverteilung ---------- */
+details.dist { margin-top:12px; border:1px solid var(--border); border-radius:10px; padding:6px 14px; background:var(--input-bg); }
+details.dist > summary { cursor:pointer; font-weight:600; color:var(--strong); list-style:none; display:flex; align-items:center; gap:8px; padding:4px 0; }
+details.dist > summary::-webkit-details-marker { display:none; }
+details.dist > summary::before { content:"▶"; font-size:.75rem; transition:transform .15s; display:inline-block; }
+details.dist[open] > summary::before { transform:rotate(90deg); }
+.distwrap { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; margin:10px 0 6px; }
+.distrow { display:grid; grid-template-columns:70px 1fr 70px; align-items:center; gap:8px; font-size:.85rem; margin:2px 0; }
+.distrow .lbl { font-weight:600; color:var(--strong); }
+.distrow .track { height:14px; background:var(--primary-soft); border-radius:4px; overflow:hidden; }
+.distrow .track span { display:block; height:100%; background:var(--done); border-radius:4px; }
+.distrow .cnt { color:var(--muted); text-align:right; }
+.distrow.zero .lbl, .distrow.zero .cnt { opacity:.45; }
+.distfacts { font-size:.85rem; color:var(--muted); margin-top:6px; }
+
+.rescard { border:1px solid var(--border); border-radius:12px; padding:14px 16px; background:var(--card); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.rescard .nm { font-weight:600; }
+.rescard .det { font-size:.82rem; color:var(--muted); }
+.bignote { text-align:center; min-width:70px; }
+.bignote .n { font-size:1.7rem; font-weight:800; color:var(--strong); line-height:1; }
+.bignote .p { font-size:.78rem; color:var(--muted); }
+.hero { display:flex; flex-wrap:wrap; gap:20px; align-items:center; background:var(--primary-soft); border-radius:12px; padding:18px 22px; margin-bottom:16px; }
+.hero .grade { font-size:3.4rem; font-weight:800; color:var(--strong); line-height:1; }
+.hero .facts div { margin:2px 0; }
+table.breakdown { width:100%; border-collapse:collapse; font-size:.9rem; margin:8px 0 14px; }
+table.breakdown td, table.breakdown th { border-bottom:1px solid var(--border); padding:6px 8px; text-align:left; }
+.report { font-size:1.02rem; line-height:1.7; max-width:72ch; min-height:180px; }
+.notes { font-size:.88rem; background:var(--notes-bg); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:10px 0; }
+.noterow { display:grid; grid-template-columns:170px 1fr; gap:8px; align-items:start; margin:4px 0; }
+.noterow .nd { font-size:.85rem; padding-top:7px; }
+.noterow .nd small { display:block; color:var(--muted); }
+.noterow textarea { min-height:36px; padding:6px 9px; font-size:.88rem; }
+.toggle { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.toggle button { border:none; padding:7px 12px; background:var(--input-bg); color:var(--text); cursor:pointer; font:inherit; font-size:.88rem; }
+.toggle button.sel { background:var(--primary); color:#fff; }
+.sum-ok { color:var(--ok); font-weight:600; } .sum-bad { color:var(--bad); font-weight:600; }
+.storelist td { vertical-align:middle; }
+.badge { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:10px; background:var(--done); color:var(--done-text); }
+code.fn { background:var(--primary-soft); padding:2px 6px; border-radius:4px; color:var(--strong); }
+/* ---------- Roter Punkt: fehlendes Material ---------- */
+.missdot { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 7px; margin-left:10px;
+ border:none; border-radius:12px; background:var(--danger); color:#fff; font:inherit; font-size:.8rem; font-weight:700;
+ cursor:pointer; vertical-align:middle; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.missdot:hover { filter:brightness(1.15); }
+.reporthead { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.reporthead .missdot { margin-left:auto; }
+.overlay2 { position:fixed; inset:0; background:rgba(10,15,20,.4); display:flex; align-items:center; justify-content:center; z-index:60; padding:20px; }
+.popbox { background:var(--card); color:var(--text); border-radius:12px; width:100%; max-width:440px; max-height:80vh; overflow-y:auto;
+ padding:18px 22px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+.popbox h3 { margin:0; color:var(--strong); font-size:1.1rem; }
+.popbox .sub { color:var(--muted); font-size:.88rem; margin-bottom:6px; }
+@media print {
+  header, nav.steps, .btn, .noprint { display:none !important; }
+  .card { border:none; box-shadow:none; }
+  .printblock { page-break-inside:avoid; margin-bottom:24px; }
+}
+</style>
+</head>
+<body data-theme="blau">
+
+<header>
+  <div>
+    <h1>Bewertung der Sonstigen Mitarbeit</h1>
+    <div class="sub" id="headerInfo">Sonstige Mitarbeit – Sekundarstufe II (NRW)</div>
+  </div>
+  <div class="headtools">
+    <div class="storebox">Speicherstand:
+      <select id="storeSel" title="Zwischen gespeicherten Lerngruppen wechseln"></select>
+    </div>
+    <div class="themes">Farbschema:
+      <button data-t="blau" style="background:#2f5d8a" title="Blau"></button>
+      <button data-t="gruen" style="background:#3d7a4f" title="Grün"></button>
+      <button data-t="petrol" style="background:#1f6f78" title="Petrol"></button>
+      <button data-t="sand" style="background:#b8945c" title="Sand"></button>
+      <button data-t="dunkel" style="background:#1f242c" title="Dunkel"></button>
+    </div>
+  </div>
+</header>
+
+<nav class="steps" id="steps"></nav>
+<main id="main"></main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script src="_feedback.js"></script>
+<script>
+/* === ENDE TEIL 1 === */
+/* =========================================================
+   Grundkonstanten
+   ========================================================= */
+const REG_KEY     = "mitarbeitsbogen_somi_registry";   // Liste der Speicherstände + Farbschema
+const DATA_PREFIX = "mitarbeitsbogen_somi_store::";    // Präfix für die einzelnen Speicherstände
+const LEGACY_KEY  = "mitarbeitsbogen_somi_v1";         // Speicher der Vorversion (wird übernommen, nicht gelöscht)
+
+const TYPES = {
+  mitarbeit:     { label:"Mitarbeit Unterrichtsstunde", short:"Mitarbeit", desc:"Noten oder vereinfachte Skala" },
+  test:          { label:"Leistungsart 2", short:"Leistungsart 2", desc:"Eine Punktzahl pro Schüler:in" },
+  praesentation: { label:"Leistungsart 3", short:"Leistungsart 3", desc:"Eine Punktzahl pro Schüler:in" },
+  heft:          { label:"Leistungsart 4", short:"Leistungsart 4", desc:"Eine Punktzahl pro Schüler:in" }
+};
+
+const TYPE_DEFAULTS = JSON.parse(JSON.stringify(TYPES));
+function applyTypeNames() {
+ const n = S.settings.typeNames || {};
+ for (const k of Object.keys(TYPES)) {
+ const c = (n[k] || "").trim();
+ TYPES[k].label = c || TYPE_DEFAULTS[k].label;
+ TYPES[k].short = c || TYPE_DEFAULTS[k].short;
+ }
+}
+function setTypeName(k, v) {
+ S.settings.typeNames = S.settings.typeNames || {};
+ S.settings.typeNames[k] = String(v || "").replace(/[<>"'`]/g, "").trim();
+ save(); render();
+}
+
+const SUBS = {
+  quant: "Quantitative Mitarbeit (Häufigkeit, Kontinuität der Beiträge)",
+  qual:  "Qualitative Mitarbeit (Fachsprache, Analyse, Urteilsbildung)",
+  org:   "Organisation / Material (Vorbereitung, Unterlagen, Hausaufgaben)"
+};
+/* Vereinfachte Skala: Note → Punkte (Mittelwert der Notenstufe) */
+const GRADE_POINTS = { 1:14, 2:11, 3:8, 4:5, 5:2, 6:0 };
+const SIMPLE = {
+  sm: { title:"Beteiligung / Präsenz in ...", required:true, opts:[
+        [1,"... allen Phasen stark"], [2,"... fast allen Phasen"], [3,"... einigen Phasen"], [4,"kaum Beteiligung"], [5,"nur passiv"] ] },
+  so: { title:"Organisation", required:false, opts:[
+        [4,"Materialien da, aber nicht bereit"], [6,"kein Buch oder Hefter"] ] },
+  ss: { title:"Tendenzen / Sonstiges", required:false, opts:[
+        [1,"Geistesblitz",15], [2,"gute Wiederholung", 12], [4,"geringes Verständnis",4],
+        [6,"aktive Beeinträchtigung des Unterrichts"] ] }
+};
+/* Punktwert einer Auswahl: eigener Wert, sonst Notentabelle */
+function simplePts(key, g) {
+  const o = SIMPLE[key].opts.find(x => x[0] === g);
+  return (o && o[2] != null) ? o[2] : GRADE_POINTS[g];
+}
+const STEPS = [
+  { id:"gruppe",    t:"Lerngruppe" },
+  { id:"uebersicht",t:"Einträge & Bewertung" },
+  { id:"ergebnisse",t:"Ergebnisse & Gutachten" },
+  { id:"einstellungen", t:"Gewichtung & Einstellung" },
+  { id:"export",    t:"Export & Sicherung" }
+];
+
+/* =========================================================
+   Zustand
+   ========================================================= */
+function defaultState() {
+  return {
+    meta:{ group:"", subject:"Sozialwissenschaften", term:"", teacher:"" },
+    students:[], entries:[], reports:{},
+    settings:{
+      weights:{ mitarbeit:55, test:20, praesentation:10, heft:15 },
+      sub:{ quant:30, qual:50, org:20 },
+      unexZero:true,
+      autoNext: false,
+      typeNames:{},
+      backupName:""
+    },
+    view:"gruppe"
+  };
+}
+/* Daten vereinheitlichen – auch für alte Speicherstände und Backups */
+function normalize(d) {
+  const def = defaultState();
+  if (!d || !Array.isArray(d.students)) return def;
+  const s = Object.assign(def, d);
+  const ds = defaultState().settings, ls = d.settings || {};
+  s.settings = Object.assign({}, ds, ls, {
+    weights: Object.assign({}, ds.weights, ls.weights || {}),
+    sub:     Object.assign({}, ds.sub, ls.sub || {})
+  });
+  s.meta = Object.assign(defaultState().meta, d.meta || {});
+  s.entries = (d.entries || []).map(e => Object.assign({ scale:"full", ratings:{} }, e, { scale: e.scale || "full", ratings: e.ratings || {} }));
+  s.reports = d.reports || {};
+  if (!STEPS.some(x => x.id === s.view)) s.view = "gruppe";
+  delete s.theme;   // Farbschema wird jetzt global gespeichert
+  return s;
+}
+
+/* =========================================================
+   Speicherstände (Registry)
+   ========================================================= */
+function loadReg() {
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(REG_KEY)); } catch(e) {}
+  if (!r || !Array.isArray(r.stores) || !r.stores.length) {
+    r = { active:"Standard", stores:["Standard"], theme:"blau" };
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {                                   // Übernahme aus der Vorversion
+      localStorage.setItem(DATA_PREFIX + "Standard", legacy);
+      try { const d = JSON.parse(legacy); if (d && d.theme) r.theme = d.theme; } catch(e) {}
+    }
+    localStorage.setItem(REG_KEY, JSON.stringify(r));
+  }
+  if (!r.stores.includes(r.active)) r.active = r.stores[0];
+  if (!r.theme) r.theme = "blau";
+  return r;
+}
+function saveReg() { localStorage.setItem(REG_KEY, JSON.stringify(REG)); }
+function loadStore(name) {
+  try { return normalize(JSON.parse(localStorage.getItem(DATA_PREFIX + name))); } catch(e) { return defaultState(); }
+}
+let REG = loadReg();
+let S = loadStore(REG.active);
+function save() { localStorage.setItem(DATA_PREFIX + REG.active, JSON.stringify(S)); saveReg(); }
+
+function checkStoreName(n, ignore) {
+  n = (n || "").trim();
+  if (!n) { alert("Bitte einen Namen eingeben."); return null; }
+  if (n.length > 40) { alert("Der Name darf höchstens 40 Zeichen lang sein."); return null; }
+  if (REG.stores.includes(n) && n !== ignore) { alert("Ein Speicherstand mit diesem Namen existiert bereits."); return null; }
+  return n;
+}
+function switchStore(name) {
+  if (!REG.stores.includes(name) || name === REG.active) return;
+  save();
+  REG.active = name; saveReg();
+  S = loadStore(name);
+  closeOverlaySilent(); render();
+}
+function newStore(name, copySettings) {
+  name = checkStoreName(name); if (!name) return false;
+  save();
+  const fresh = defaultState();
+  if (copySettings) { fresh.settings = JSON.parse(JSON.stringify(S.settings)); fresh.settings.backupName = ""; }
+  localStorage.setItem(DATA_PREFIX + name, JSON.stringify(fresh));
+  REG.stores.push(name); REG.active = name; saveReg();
+  S = loadStore(name); render();
+  return true;
+}
+function renameStore(oldName, newName) {
+  newName = checkStoreName(newName, oldName); if (!newName || newName === oldName) return;
+  if (oldName === REG.active) save();
+  const raw = localStorage.getItem(DATA_PREFIX + oldName);
+  localStorage.setItem(DATA_PREFIX + newName, raw || JSON.stringify(defaultState()));
+  localStorage.removeItem(DATA_PREFIX + oldName);
+  REG.stores = REG.stores.map(x => x === oldName ? newName : x);
+  if (REG.active === oldName) REG.active = newName;
+  saveReg(); render();
+}
+function deleteStore(name) {
+  if (REG.stores.length <= 1) return alert("Der letzte Speicherstand kann nicht gelöscht werden. Nutze stattdessen „Alle Daten löschen“ unter Gewichtung.");
+  if (!confirm(`Speicherstand „${name}“ mit allen Daten endgültig löschen?`)) return;
+  if (!confirm("Letzte Sicherheitsabfrage: Hast du ein Backup dieses Speicherstands erstellt?")) return;
+  localStorage.removeItem(DATA_PREFIX + name);
+  REG.stores = REG.stores.filter(x => x !== name);
+  if (REG.active === name) { REG.active = REG.stores[0]; S = loadStore(REG.active); }
+  saveReg(); render();
+}
+
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const jsq = s => String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");   // für onclick-Strings
+const fmt = (n, d=1) => n == null || isNaN(n) ? "–" : n.toFixed(d).replace(".", ",");
+const fullName = s => `${s.first} ${s.last}`.trim();
+const sortedStudents = () => [...S.students].sort((a,b) => a.last.localeCompare(b.last, "de") || a.first.localeCompare(b.first, "de"));
+const today = () => new Date().toISOString().slice(0,10);
+const isSimple = e => e.type === "mitarbeit" && e.scale === "simple";
+const typeShort = e => TYPES[e.type].short + (isSimple(e) ? " einf." : "");
+const fmtDate = (d, short) => d ? new Date(d).toLocaleDateString("de-DE", short ? { day:"2-digit", month:"2-digit" } : undefined) : (short ? "o. D." : "");
+
+/* =========================================================
+   Notenumrechnung (NRW Sek II, 0–15 Punkte)
+   ========================================================= */
+function pointsToGrade(p) {
+  if (p == null || isNaN(p)) return "–";
+  p = Math.round(p);
+  if (p <= 0) return "6";
+  const g = 6 - Math.ceil(p / 3), r = p % 3;
+  return g + (r === 0 ? "+" : r === 1 ? "–" : "");
+}
+function pointsToDecimal(p) {
+  if (p == null || isNaN(p)) return null;
+  return Math.min(6, Math.max(0.67, (17 - p) / 3));
+}
+function pointsToWhole(p) {
+  if (p == null || isNaN(p)) return "–";
+  p = Math.round(p);
+  return p <= 0 ? 6 : 6 - Math.ceil(p / 3);
+}
+const sumWeights = () => Object.values(S.settings.weights).reduce((a,b) => a + b, 0);
+
+/* =========================================================
+   Wert einer Einzelbewertung
+   ========================================================= */
+/* Vereinfachte Skala: nur belegte Kategorien zählen.
+   Organisation und Sonstiges je fest 20 %, Mitarbeit erhält den Rest (100/80/60 %).
+   Fehlt die Mitarbeit, werden die vorhandenen Kategorien anteilig gewichtet. */
+function simpleWeights(r) {
+  const others = (r.so != null ? 1 : 0) + (r.ss != null ? 1 : 0);
+  const w = {};
+  if (r.sm != null) w.sm = 100 - 20 * others;
+  if (r.so != null) w.so = 20;
+  if (r.ss != null) w.ss = 20;
+  return w;
+}
+function simpleValue(r) {
+  const w = simpleWeights(r), keys = Object.keys(w);
+  if (!keys.length) return null;
+  const sw = keys.reduce((a,k) => a + w[k], 0);
+  return keys.reduce((a,k) => a + simplePts(k, r[k]) * w[k], 0) / sw;
+}
+function ratingValue(e, r) {
+  if (!r || (r.status && r.status !== "ok")) return null;
+  if (e.type === "mitarbeit") {
+    if (isSimple(e)) return simpleValue(r);
+    const U = S.settings.sub;
+    let sum = 0, sw = 0;
+    for (const k of ["quant","qual","org"]) if (r[k] != null) { sum += r[k] * U[k]; sw += U[k]; }
+    if (sw > 0) return sum / sw;
+    const present = ["quant","qual","org"].filter(k => r[k] != null);   // falls alle Teilgewichte 0 sind
+    return present.length ? present.reduce((a,k) => a + r[k], 0) / present.length : null;
+  }
+  return r.value ?? null;
+}
+function cellState(e, r) {
+  if (!r) return "open";
+  const st = r.status || "ok";
+  if (st !== "ok") return st;   // abs | unex | skip
+  if (e.type === "mitarbeit") {
+    if (isSimple(e)) {
+      if (r.sm != null) return "done";
+      return (r.so != null || r.ss != null) ? "partial" : "open";
+    }
+    const n = ["quant","qual","org"].filter(k => r[k] != null).length;
+    return n === 3 ? "done" : n > 0 ? "partial" : "open";
+  }
+  return r.value != null ? "done" : "open";
+}
+function isHandled(e, sid) {
+  const st = cellState(e, e.ratings[sid]);
+  return st !== "open" && st !== "partial";
+}
+
+/* =========================================================
+   Gesamtberechnung pro Person
+   ========================================================= */
+function calcStudent(sid) {
+  const cats = {};
+  for (const k of Object.keys(TYPES)) cats[k] = { n:0, vals:[], value:null, nSimple:0 };
+  const subVals = { quant:[], qual:[], org:[] };
+
+  for (const e of S.entries) {
+    const r = e.ratings[sid], st = cellState(e, r), c = cats[e.type];
+    if (!c) continue;
+    if (st === "unex") {
+      if (S.settings.unexZero) { c.vals.push(0); c.n++; if (isSimple(e)) c.nSimple++; }
+      continue;
+    }
+    if (st !== "done" && st !== "partial") continue;
+    const v = ratingValue(e, r);
+    if (v == null) continue;
+    c.vals.push(v); c.n++;
+    if (e.type === "mitarbeit") {
+      if (isSimple(e)) { c.nSimple++; if (r.so != null) subVals.org.push(GRADE_POINTS[r.so]); }
+      else for (const k of ["quant","qual","org"]) if (r[k] != null) subVals[k].push(r[k]);
+    }
+  }
+  const mean = a => a.length ? a.reduce((x,y) => x + y, 0) / a.length : null;
+  for (const k of Object.keys(cats)) cats[k].value = mean(cats[k].vals);
+  cats.mitarbeit.subs = { quant:mean(subVals.quant), qual:mean(subVals.qual), org:mean(subVals.org) };
+
+  const W = S.settings.weights;
+  const active = Object.keys(cats).filter(k => cats[k].value != null && W[k] > 0);
+  const sw = active.reduce((a,k) => a + W[k], 0);
+  const effective = {};
+  for (const k of Object.keys(cats)) effective[k] = active.includes(k) && sw > 0 ? W[k] / sw * 100 : 0;
+  let total = null;
+  if (sw > 0) total = active.reduce((a,k) => a + cats[k].value * W[k], 0) / sw;
+  const renormalized = total != null && Object.keys(cats).some(k => W[k] > 0 && cats[k].value == null);
+  const rounded = total == null ? null : Math.max(0, Math.min(15, Math.round(total)));
+  return { total, rounded, cats, effective, renormalized };
+}
+/* === ENDE TEIL 2 === */
+/* =========================================================
+   Rahmen: Navigation, Kopfzeile, Farbschema
+   ========================================================= */
+function stepDone(id) {
+  if (id === "gruppe") return S.students.length > 0;
+  if (id === "uebersicht") return S.entries.length > 0;
+  if (id === "ergebnisse") return S.students.length > 0 && S.students.every(s => S.reports[s.id]?.text);
+  if (id === "einstellungen") return sumWeights() === 100 && (S.settings.sub.quant + S.settings.sub.qual + S.settings.sub.org) === 100;
+  return false;
+}
+function go(id) { S.view = id; save(); render(); window.scrollTo(0, 0); }
+function render() {
+  applyTypeNames();
+  document.body.dataset.theme = REG.theme;
+  document.querySelectorAll(".themes button").forEach(b => b.classList.toggle("active", b.dataset.t === REG.theme));
+  const sel = document.getElementById("storeSel");
+  sel.innerHTML = REG.stores.map(n => `<option value="${esc(n)}" ${n===REG.active?"selected":""}>${esc(n)}</option>`).join("");
+  const info = [S.meta.subject, S.meta.group, S.meta.term, S.meta.teacher].filter(Boolean).join(" · ");
+  document.getElementById("headerInfo").textContent = info || "Sonstige Mitarbeit – Sekundarstufe II (NRW)";
+  document.getElementById("steps").innerHTML = STEPS.map((s,i) =>
+    `<button class="${S.view===s.id?'active':''} ${stepDone(s.id)?'done':''}" onclick="go('${s.id}')"><span class="num">${stepDone(s.id) ? "✓" : i+1}</span>${s.t}</button>`).join("");
+  const el = document.getElementById("main");
+  ({ gruppe:renderGroup, uebersicht:renderOverview, ergebnisse:renderResults, einstellungen:renderSettings, export:renderExport })[S.view](el);
+}
+
+/* =========================================================
+   Schritt 1: Lerngruppe
+   ========================================================= */
+function renderGroup(el) {
+  const M = S.meta, list = sortedStudents();
+  el.innerHTML = `
+  <div class="card">
+    <h2>Angaben zum Kurs</h2>
+    <p>Aktiver Speicherstand: <span class="badge">${esc(REG.active)}</span>. Weitere Lerngruppen können unter „Export &amp; Sicherung“ als Speicherstände angelegt werden.</p>
+    <div class="grid2">
+      <div><label>Lerngruppe / Kurs</label><input type="text" value="${esc(M.group)}" placeholder="z. B. Q1 SW-GK 2" onchange="setMeta('group',this.value)"></div>
+      <div><label>Fach</label><input type="text" value="${esc(M.subject)}" onchange="setMeta('subject',this.value)"></div>
+      <div><label>Halbjahr</label><input type="text" value="${esc(M.term)}" placeholder="z. B. 2026/27 – 1. Hj." onchange="setMeta('term',this.value)"></div>
+      <div><label>Lehrkraft</label><input type="text" value="${esc(M.teacher)}" onchange="setMeta('teacher',this.value)"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Schülerliste importieren</h2>
+    <p>Lade eine CSV-Datei hoch oder füge die Namen direkt ein: eine Person pro Zeile, entweder als „Nachname; Vorname“ (Semikolon, Komma oder Tabulator) oder als „Vorname Nachname“. Eine Kopfzeile wird automatisch erkannt und übersprungen. Höchstens 40 Personen.</p>
+    <label>CSV-Datei</label><input type="file" accept=".csv,.txt" onchange="importCSVFile(this.files[0])">
+    <label>Namen direkteinfügen</label>
+    <textarea id="pasteNames" rows="5" placeholder="Müller; Anna&#10;Yilmaz; Deniz&#10;Lea Schmidt"></textarea>
+    <div class="row">
+      <button class="btn" onclick="importNames(document.getElementById('pasteNames').value, false)">Namen hinzufügen</button>
+      <button class="btn secondary" onclick="importNames(document.getElementById('pasteNames').value, true)">Liste ersetzen</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Schüler:innen (${list.length} / 40)</h2>
+    ${list.length ? `<div class="tablewrap"><table class="breakdown"><tr><th>Nachname</th><th>Vorname</th><th>Anrede im Gutachten</th><th></th></tr>
+      ${list.map(s => `<tr>
+        <td><input type="text" value="${esc(s.last)}" onchange="editStudent('${s.id}','last',this.value.trim());render()"></td>
+        <td><input type="text" value="${esc(s.first)}" onchange="editStudent('${s.id}','first',this.value.trim());render()"></td>
+        <td><select onchange="editStudent('${s.id}','gender',this.value)">
+          <option value="f" ${s.gender==="f"?"selected":""}>sie</option>
+          <option value="m" ${s.gender==="m"?"selected":""}>er</option>
+          <option value="n" ${!s.gender||s.gender==="n"?"selected":""}>neutral (Vorname)</option></select></td>
+        <td><button class="btn small danger" onclick="removeStudent('${s.id}')">Entfernen</button></td></tr>`).join("")}
+      </table></div>` : `<p>Noch keine Schüler:innen angelegt.</p>`}
+    <div class="row">
+      <button class="btn secondary" onclick="addStudent()">+ Person hinzufügen</button>
+      ${list.length ? `<button class="btn" onclick="go('uebersicht')">Weiter zu den Einträgen →</button>` : ""}
+    </div>
+  </div>`;
+}
+function setMeta(k, v) { S.meta[k] = v.trim(); save(); render(); }
+function parseNames(text) {
+  text = String(text || "").replace(/^\uFEFF/, "");
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const out = [];
+  lines.forEach((line, i) => {
+    const sep = line.includes(";") ? ";" : line.includes("\t") ? "\t" : line.includes(",") ? "," : null;
+    let parts = sep ? line.split(sep).map(p => p.trim().replace(/^"|"$/g, "").trim()) : [line];
+    parts = parts.filter(p => p !== "");
+    if (!parts.length) return;
+    if (i === 0 && /name|vorname|nachname|schüler/i.test(line)) return;   // Kopfzeile
+    if (parts.length >= 2) out.push({ last:parts[0], first:parts[1] });
+    else {
+      const w = parts[0].split(/\s+/);
+      out.push(w.length > 1 ? { last:w.pop(), first:w.join(" ") } : { last:w[0], first:"" });
+    }
+  });
+  return out;
+}
+function importNames(text, replace) {
+  const names = parseNames(text);
+  if (!names.length) return alert("Es wurden keine Namen erkannt.");
+  if (replace) {
+    if (S.students.length && !confirm("Die bestehende Liste samt allen Bewertungen und Gutachten wird ersetzt. Fortfahren?")) return;
+    S.students = []; S.reports = {}; S.entries.forEach(e => e.ratings = {});
+  }
+  const free = 40 - S.students.length;
+  if (free <= 0) return alert("Die Höchstzahl von 40 Schüler:innen ist erreicht.");
+  if (names.length > free) alert(`Es können nur noch ${free} Personen aufgenommen werden. Überzählige Namen wurden ignoriert.`);
+  names.slice(0, free).forEach(n => S.students.push({ id:uid(), last:n.last, first:n.first, gender:"n" }));
+  save(); render();
+}
+function importCSVFile(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => importNames(rd.result, S.students.length ? confirm("Bestehende Liste ersetzen? (Abbrechen = Namen ergänzen)") : false);
+  rd.readAsText(f, "UTF-8");
+}
+function addStudent() {
+  if (S.students.length >= 40) return alert("Die Höchstzahl von 40 Schüler:innen ist erreicht.");
+  S.students.push({ id:uid(), last:"Nachname", first:"Vorname", gender:"n" });
+  save(); render();
+}
+function editStudent(id, k, v) { const s = S.students.find(s => s.id === id); if (s) { s[k] = v; save(); } }
+function removeStudent(id) {
+  if (!confirm("Diese Person und alle ihre Bewertungen entfernen?")) return;
+  S.students = S.students.filter(s => s.id !== id);
+  S.entries.forEach(e => delete e.ratings[id]);
+  delete S.reports[id];
+  save(); render();
+}
+
+/* =========================================================
+   Schritt 2: Übersicht
+   ========================================================= */
+function renderOverview(el) {
+  if (!S.students.length) {
+    el.innerHTML = `<div class="card"><h2>Noch keine Lerngruppe</h2><p>Bitte lege zuerst im ersten Schritt eine Schülerliste an.</p><button class="btn" onclick="go('gruppe')">Zur Lerngruppe</button></div>`;
+    return;
+  }
+  const entries = [...S.entries].sort((a,b) => (a.date||"").localeCompare(b.date||""));
+  const list = sortedStudents();
+  el.innerHTML = `
+  <div class="card">
+    <h2>Einträge und Bewertungen</h2>
+    <p>Jede Spalte steht für einen Eintrag, meist eine Unterrichtsstunde, aber auch einen Test, eine Präsentation oder die Heft-/Ordnerkontrolle. Ein Klick auf die Spaltenüberschrift öffnet die Bearbeitung. Mit einem Klick auf eine einzelne Zelle springst du direkt zu dieser Person. Mitarbeitsstunden lassen sich wahlweise mit der Notenskala oder der vereinfachten Skala bewerten.</p>
+    <div class="row"><button class="btn" onclick="newEntry()">+ Eintrag hinzufügen</button></div>
+  </div>
+  <div class="card">
+  ${entries.length ? `<div class="tablewrap"><table class="overview"><thead><tr><th>Schüler:in</th>
+    ${entries.map(e => {
+      const done = list.filter(s => isHandled(e, s.id)).length;
+      return `<th><div class="colhead" onclick="openEntry('${e.id}')" title="${esc(e.topic)}${e.notes ? "&#10;&#10;" + esc(e.notes) : ""}">
+        <div class="type">${typeShort(e)}</div><div class="date">${fmtDate(e.date, true)}</div>
+        <div class="topic">${esc(e.topic) || "&nbsp;"}</div><div class="bar"><span style="width:${done/list.length*100}%"></span></div></div></th>`;
+    }).join("")}
+    <th>Punkte</th><th>Note</th><th></th></tr></thead><tbody>
+    ${list.map(s => {
+      const c = calcStudent(s.id);
+      return `<tr><td>${esc(s.last)}, ${esc(s.first)}</td>
+      ${entries.map(e => {
+        const r = e.ratings[s.id], st = cellState(e, r), v = ratingValue(e, r);
+        const txt = st==="done"||st==="partial" ? fmt(v,0) : st==="abs" ? "E" : st==="unex" ? "U" : st==="skip" ? "–" : "offen";
+        return `<td><span class="cell ${st}" onclick="openEntry('${e.id}','${s.id}')" title="${r?.note ? esc(r.note) : ''}">${txt}${r?.note ? " ✎" : ""}</span></td>`;
+      }).join("")}
+      <td class="pts">${fmt(c.total)}</td><td class="pts">${pointsToGrade(c.total)}</td>
+      <td><button class="btn small secondary" onclick="openReport('${s.id}')">Gutachten</button></td></tr>`;
+    }).join("")}
+    </tbody></table></div>
+    <div class="legend">
+      <span><span class="cell done">12</span> vollständig bewertet</span>
+      <span><span class="cell partial">9</span> teilweise bewertet</span>
+      <span><span class="cell open">offen</span> noch nicht bewertet</span>
+      <span><span class="cell abs">E</span> entschuldigt gefehlt</span>
+      <span><span class="cell unex">U</span> unentschuldigt gefehlt</span>
+      <span><span class="cell skip">–</span> bewusst nicht bewertet</span>
+      <span>✎ Beobachtung notiert</span>
+      <span>„einf.“ = vereinfachte Skala</span>
+    </div>`
+  : `<p>Noch keine Einträge vorhanden. Lege mit „+ Eintrag hinzufügen“ die erste Unterrichtsstunde an.</p>`}
+  </div>`;
+  const tw = el.querySelector(".tablewrap");
+  if (tw) requestAnimationFrame(() => { tw.scrollLeft = tw.scrollWidth; });
+}
+
+/* =========================================================
+   Overlay: Eintrag bearbeiten
+   ========================================================= */
+let ED = null;   // { entry, step:'meta'|'rate', idx }
+function newEntry() {
+  const e = { id:uid(), type:"mitarbeit", scale:"full", date:today(), topic:"", ratings:{}, isNew:true };
+  ED = { entry:e, step:"meta", idx:0 };
+  drawEntry(); showOverlay();
+}
+function openEntry(id, sid) {
+  const e = S.entries.find(e => e.id === id);
+  if (!e) return;
+  if (!S.students.length) return alert("Es sind keine Schüler:innen angelegt. Bitte zuerst die Lerngruppe anlegen.");
+  const list = sortedStudents();
+  const idx = sid ? list.findIndex(s => s.id === sid) : list.findIndex(s => !isHandled(e, s.id));
+  ED = { entry:e, step: sid ? "rate" : "meta", idx: Math.max(0, idx) };
+  drawEntry(); showOverlay();
+}
+function showOverlay() { document.getElementById("overlay").classList.add("show"); }
+function closeOverlaySilent() { document.getElementById("overlay").classList.remove("show"); ED = null; RP = null; }
+function closeOverlay() { closeOverlaySilent(); render(); }
+/* Eingaben aus Datum/Thema sichern, bevor die Maske neu gezeichnet wird */
+function keepMetaInputs() {
+  const d = document.getElementById("eDate"), t = document.getElementById("eTopic");
+  if (d) ED.entry.date = d.value;
+  if (t) ED.entry.topic = t.value;
+ const n = document.getElementById("eNotes");
+ if (n) ED.entry.notes = n.value;
+}
+function metaSet(k, v) { keepMetaInputs(); ED.entry[k] = v; drawEntry(); }
+
+function drawEntry() {
+  const e = ED.entry, md = document.getElementById("modal");
+  const hasRatings = !e.isNew && Object.keys(e.ratings).length > 0;
+  if (ED.step === "meta") {
+    md.innerHTML = `
+    <h2>${e.isNew ? "Neuen Eintrag anlegen" : "Eintrag bearbeiten"}</h2>
+    <label>Leistungsart festlegen</label>
+    <div class="typechoice">${Object.entries(TYPES).map(([k,t]) =>
+      `<button class="${e.type===k?'active':''}" onclick="metaSet('type','${k}')"><b>${t.label}</b><small>${t.desc} · ${S.settings.weights[k]} %</small></button>`).join("")}</div>
+    ${hasRatings ? `<div class="hint warn">Achtung: Beim Wechsel zwischen „Mitarbeit“ und einer anderen Art gehen bisherige Bewertungen verloren.</div>` : ""}
+    ${e.type === "mitarbeit" ? `
+      <label>Bewertungsskala für diese Stunde (gilt für die ganze Lerngruppe)</label>
+      <div class="typechoice">
+        <button class="${e.scale!=='simple'?'active':''}" onclick="metaSet('scale','full')"><b>Notenskala (ausführlich)</b><small>Quantität, Qualität, Organisation je 0–15 Punkte</small></button>
+        <button class="${e.scale==='simple'?'active':''}" onclick="metaSet('scale','simple')"><b>Vereinfachte Skala</b><small>Mitarbeit in 5 Stufen, optional z.B. Organisation und Sonstiges eintragbar</small></button>
+      </div>
+      ${hasRatings ? `<div class="hint warn">Beim Wechsel der Skala bleiben die bisherigen Eingaben gespeichert, zählen aber nur in der jeweiligen Skala.</div>` : ""}` : ""}
+    <div class="grid2">
+      <div><label>Datum</label><input type="date" id="eDate" value="${esc(e.date)}"></div>
+      <div><label>Thema der Stunde / des Leistungsnachweises</label><input type="text" id="eTopic" value="${esc(e.topic)}" placeholder="z. B. Bundestagswahl – personalisierte Verhältniswahl"></div>
+    </div>
+    <div class="grid2">
+       <div><label>Notizen zur Stunde (optional)</label>
+       <textarea id="eNotes" rows="1" placeholder="z. B. Ablauf, Material, Hausaufgabe, Besonderheiten">${esc(e.notes)}</textarea></div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="margin:0">${!e.isNew ? `<button class="btn danger" onclick="deleteEntry()">Eintrag löschen</button>` : ""}</div>
+      <div class="row" style="margin:0">
+        <button class="btn secondary" onclick="closeOverlay()">Abbrechen</button>
+        <button class="btn" onclick="saveMeta()">Weiter zur Bewertung →</button>
+      </div>
+    </div>`;
+    return;
+  }
+  const list = sortedStudents();
+  if (!list.length) { closeOverlay(); return; }
+  if (ED.idx >= list.length) ED.idx = list.length - 1;
+  const s = list[ED.idx];
+  const r = e.ratings[s.id] || (e.ratings[s.id] = { status:"ok", note:"" });
+  const done = list.filter(x => isHandled(e, x.id)).length;
+  const status = r.status || "ok";
+  const scale = (key, val) => `<div class="scale">${Array.from({length:16},(_,i)=>15-i).map(p =>
+ `<button class="${val===p?'sel':''}" onclick="setVal('${key}',${p})" title="Note ${pointsToGrade(p)}">${p}</button>`).join("")}</div>`;
+  const simpleBlock = key => {
+    const d = SIMPLE[key], v = r[key];
+    return `<div class="simplegroup ${d.required ? "" : "optional"}">
+      <div class="subhead"><label>${d.title}${d.required ? "" : " (optional)"}</label>
+      <span class="val">${v != null ? `Note ${v} · ${simplePts(key, v)} P.` : "kein Eintrag"}</span></div>
+      <div class="optbtns">${d.opts.map(([g,t]) =>
+        `<button class="${v===g?'sel':''}" onclick="setSimple('${key}',${g})">${t}<small>Note ${g} · ${simplePts(key, g)} P.</small></button>`).join("")}</div></div>`;
+  };
+  let body;
+  if (status !== "ok") {
+    body = `<p class="hint">${status==="unex"
+      ? (S.settings.unexZero ? "Unentschuldigtes Fehlen wird gemäß Einstellung mit 0 Punkten gewertet." : "Unentschuldigtes Fehlen wird gemäß Einstellung nicht in die Note eingerechnet.")
+      : "Dieser Eintrag fließt für diese Person nicht in die Berechnung ein."}</p>`;
+  } else if (isSimple(e)) {
+    const w = simpleWeights(r);
+    const wTxt = Object.keys(w).length
+      ? Object.entries(w).map(([k,x]) => `${SIMPLE[k].title} ${Math.round(x / Object.values(w).reduce((a,b)=>a+b,0) * 100)} %`).join(" · ")
+      : "noch keine Angabe";
+    body = simpleBlock("so") + simpleBlock("ss") + simpleBlock("sm") +
+      `<p class="hint">Wert dieser Stunde: <b>${fmt(ratingValue(e,r))}</b> Punkte (${pointsToGrade(ratingValue(e,r))}) · Gewichtung: ${wTxt}<br>
+       </p>`;
+  } else if (e.type === "mitarbeit") {
+    body = Object.entries(SUBS).map(([k,t]) =>
+      `<div class="subhead"><label>${t} – ${S.settings.sub[k]} %</label><span class="val">${r[k]!=null ? r[k]+" P." : "noch offen"}</span></div>${scale(k, r[k])}`).join("")
+      + `<p class="hint">Gewichteter Wert dieser Stunde: <b>${fmt(ratingValue(e,r))}</b> Punkte</p>`;
+  } else {
+    body = `<div class="subhead"><label>Punktzahl</label><span class="val">${r.value!=null ? r.value+" P." : "noch offen"}</span></div>${scale("value", r.value)}`;
+  }
+  md.innerHTML = `
+  <div class="subhead"><span><b>${TYPES[e.type].label}</b>${isSimple(e) ? " (vereinfachte Skala)" : ""} · ${fmtDate(e.date)} ${e.topic ? "· " + esc(e.topic) : ""}</span>
+    <button class="btn small secondary" onclick="ED.step='meta';drawEntry()">Art/Skala/Thema ändern</button></div>
+  <div class="progress"><span>${done} von ${list.length} bewertet</span><div class="bar"><span style="width:${done/list.length*100}%"></span></div></div>
+  <div class="minilist">${list.map((x,i) => `<span class="${isHandled(e,x.id)?'d':''} ${i===ED.idx?'cur':''}" title="${esc(fullName(x))}" onclick="ED.idx=${i};drawEntry()"></span>`).join("")}</div>
+ <details ${ED.notesOpen ? "open" : ""} ontoggle="ED.notesOpen=this.open" style="margin-bottom:8px"><summary><b>Notizen zur Stunde</b>${e.notes ? " ✎" : ""}</summary>
+ <textarea id="eNotesRate" rows="2" placeholder="Notizen zur ganzen Stunde">${esc(e.notes)}</textarea>
+ </details>
+<div class="studentname">${esc(fullName(s))}</div>
+  <div class="statusbtns">
+    ${[["ok","anwesend / bewerten"],["abs","fehlt entschuldigt"],["unex","fehlt unentschuldigt"],["skip","nicht bewertet"]].map(([k,t]) =>
+      `<button class="${status===k?'sel':''}" onclick="setStatus('${k}')">${t}</button>`).join("")}
+  </div>
+  ${body}
+  <label>Beobachtung / Notiz (optional)</label>
+  <textarea id="rNote" rows="2" placeholder="z. B. guter Beitrag zur Rolle der Opposition; Material vergessen">${esc(r.note)}</textarea>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn secondary" onclick="closeOverlay()">Schließen & speichern</button>
+    <div class="row" style="margin:0">
+      <button class="btn secondary" ${ED.idx===0?'disabled':''} onclick="stepStudent(-1)">← Zurück</button>
+      <button class="btn" onclick="stepStudent(1)">${ED.idx === list.length-1 ? "Fertig ✓" : "Weiter →"}</button>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:14px">Mit den Pfeiltasten ← und → Wechsel zwischen den Schüler:innen, wenn Notizfeld nicht genutzt. Esc schließt die Maske. Mit den Kästchen oben springst du direkt zu einer Person. Gefüllte Kästchen sind bereits vollständig bewertet.</p>`;
+  document.getElementById("rNote").oninput = ev => { r.note = ev.target.value; save(); };
+  const sn = document.getElementById("eNotesRate");
+  if (sn) sn.oninput = ev => { e.notes = ev.target.value; save(); };
+}
+function saveMeta() {
+  const e = ED.entry;
+  keepMetaInputs();
+  e.topic = (e.topic || "").trim();
+  if (e.type !== "mitarbeit") e.scale = "full";
+  if (e.isNew) { delete e.isNew; S.entries.push(e); }
+  save();
+  if (!S.students.length) { alert("Der Eintrag wurde gespeichert. Zum Bewerten lege bitte zuerst die Lerngruppe an."); closeOverlay(); return; }
+  ED.step = "rate";
+  const list = sortedStudents();
+  const i = list.findIndex(s => !isHandled(e, s.id));
+  ED.idx = i < 0 ? 0 : i;
+  drawEntry();
+}
+function deleteEntry() {
+  if (!confirm("Diesen Eintrag mit allen Bewertungen endgültig löschen?")) return;
+  S.entries = S.entries.filter(x => x.id !== ED.entry.id);
+  save(); closeOverlay();
+}
+function curRating() { const s = sortedStudents()[ED.idx]; return ED.entry.ratings[s.id]; }
+function setVal(key, p) {
+  const r = curRating();
+  r[key] = (r[key] === p) ? null : p;
+  r.status = "ok";
+  save();
+  const complete = ED.entry.type === "mitarbeit" ? ["quant","qual","org"].every(k => r[k] != null) : r.value != null;
+ if (S.settings.autoNext && complete && key !== "quant" && key !== "qual" && ED.idx < S.students.length - 1) ED.idx++;
+  drawEntry();
+}
+function setSimple(key, g) {
+  const r = curRating();
+  r[key] = (r[key] === g) ? null : g;
+  r.status = "ok";
+  save();
+ if (S.settings.autoNext && key === "sm" && r.sm != null && ED.idx < S.students.length - 1) ED.idx++;
+  drawEntry();
+}
+function setStatus(st) { const r = curRating(); r.status = st; save(); drawEntry(); }
+function stepStudent(d) {
+  const n = S.students.length;
+  if (d > 0 && ED.idx === n - 1) { closeOverlay(); return; }
+  ED.idx = Math.min(n - 1, Math.max(0, ED.idx + d));
+  drawEntry();
+}
+document.addEventListener("keydown", ev => {
+  if (!ED || ED.step !== "rate" || ["TEXTAREA","INPUT","SELECT"].includes(document.activeElement.tagName)) return;
+  if (ev.key === "ArrowRight") stepStudent(1);
+  if (ev.key === "ArrowLeft") stepStudent(-1);
+  if (ev.key === "Escape") closeOverlay();
+});
+/* === ENDE TEIL 3 === */
+/* =========================================================
+   Overlay: Gutachten
+   ========================================================= */
+let RP = null;
+function openReport(sid) {
+  RP = { sid };
+  const s = S.students.find(x => x.id === sid), c = calcStudent(sid);
+  if (!S.reports[sid] && c.total != null) S.reports[sid] = { text: Feedback.generate(s, c, "staerken"), focus:"staerken" };
+  save(); drawReport(); showOverlay();
+}
+/* Stunden, in denen Buch oder Hefter fehlte */
+function missingEntries(sid) {
+ return S.entries
+  .filter(e => isSimple(e) && (e.ratings[sid]?.status || "ok") === "ok" && e.ratings[sid]?.so === 6)
+  .sort((a,b) => (a.date||"").localeCompare(b.date||""));
+}
+function showMissing(sid) {
+ closeMissing();
+ const s = S.students.find(x => x.id === sid), list = missingEntries(sid);
+ const d = document.createElement("div");
+ d.id = "missPop"; d.className = "overlay2";
+ d.innerHTML = `<div class="popbox">
+  <h3>Buch / Hefter fehlte: ${list.length} ×</h3>
+  <div class="sub">${esc(fullName(s))}</div>
+  <table class="breakdown"><tr><th>Datum</th><th>Stunde / Thema</th></tr>
+   ${list.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.topic) || "–"}</td></tr>`).join("")}
+  </table>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeMissing()">Schließen</button></div>
+ </div>`;
+ d.addEventListener("mousedown", ev => { if (ev.target === d) closeMissing(); });
+ document.body.appendChild(d);
+}
+function closeMissing() { document.getElementById("missPop")?.remove(); }
+/* Esc schließt zuerst nur das kleine Overlay */
+document.addEventListener("keydown", ev => {
+ if (ev.key === "Escape" && document.getElementById("missPop")) { closeMissing(); ev.stopImmediatePropagation(); }
+}, true);
+/* Beobachtung aus dem Gutachten-Overlay im Eintrag speichern */
+function setNote(eid, sid, v) {
+ const e = S.entries.find(x => x.id === eid);
+ if (!e || !e.ratings[sid]) return;
+ e.ratings[sid].note = v;
+ save();
+}
+function drawReport() {
+  const s = S.students.find(x => x.id === RP.sid), c = calcStudent(RP.sid), rep = S.reports[RP.sid] || { text:"", focus:"staerken" };
+ const notes = S.entries.filter(e => e.ratings[s.id]?.note).sort((a,b) => (a.date||"").localeCompare(b.date||""))
+ .map(e => `<div class="noterow">
+   <div class="nd"><b>${fmtDate(e.date)}</b><small>${typeShort(e)}${e.topic ? " · " + esc(e.topic) : ""}</small></div>
+   <textarea rows="2" oninput="setNote('${e.id}','${s.id}',this.value)">${esc(e.ratings[s.id].note)}</textarea>
+  </div>`).join("");
+  const m = c.cats.mitarbeit;
+  const missing = missingEntries(s.id);
+  const missingHtml = `
+
+  ${missing.length
+   ? `<div class="notes">${missing.map(e => `<div>• <b>${fmtDate(e.date)}</b>${e.topic ? " · " + esc(e.topic) : ""}</div>`).join("")}</div>`
+   : `<p style="font-size:.88rem;color:var(--muted)">Kein Eintrag „kein Buch oder Hefter“ vorhanden.</p>`}
+ </details>`;
+  document.getElementById("modal").innerHTML = `
+ <h2 class="reporthead"><span>Gutachten: ${esc(fullName(s))}</span>${missing.length ? `<button class="missdot" title="Buch / Hefter fehlte ${missing.length} × – Details anzeigen" onclick="showMissing('${s.id}')">${missing.length}</button>` : ""}</h2>
+  ${c.total == null ? `<p class="hint warn">Für diese Person liegen noch keine verwertbaren Bewertungen vor. Bitte zuerst Einträge bewerten.</p>
+    <div class="row"><button class="btn" onclick="closeOverlay()">Schließen</button></div>` : `
+  <div class="hero">
+    <div class="grade">${pointsToGrade(c.total)}</div>
+    <div class="facts">
+      <div><b>${fmt(c.total)}</b> Punkte (Dezimalwert)</div>
+      <div>gerundet: <b>${c.rounded}</b> Punkte</div>
+      <div>Dezimalnote: <b>${fmt(pointsToDecimal(c.total))}</b> · ganze Note: <b>${pointsToWhole(c.total)}</b></div>
+    </div>
+  </div>
+  <details><summary><b>Zusammensetzung der Note anzeigen</b></summary>
+    ${c.renormalized ? `<p class="hint warn">Nicht alle Kategorien sind belegt. Die vorhandenen Gewichte wurden anteilig auf 100 % hochgerechnet.</p>` : ""}
+    <table class="breakdown"><tr><th>Kategorie</th><th>Einträge</th><th>Mittelwert</th><th>Gewicht (wirksam)</th></tr>
+    ${Object.entries(TYPES).map(([k,t]) => `<tr><td>${t.label}</td><td>${c.cats[k].n}${k==="mitarbeit" && c.cats[k].nSimple ? ` (davon ${c.cats[k].nSimple} vereinfacht)` : ""}</td><td>${fmt(c.cats[k].value)}</td><td>${S.settings.weights[k]} % (${fmt(c.effective[k],0)} %)</td></tr>`).join("")}
+    </table>
+    ${m.value != null ? `<p style="font-size:.88rem">Mitarbeit im Detail: quantitativ ${fmt(m.subs.quant)} · qualitativ ${fmt(m.subs.qual)} · Organisation/Material ${fmt(m.subs.org)} Punkte${m.nSimple ? "<br>Bei vereinfacht bewerteten Stunden fließt nur die Organisation in diese Detailwerte ein." : ""}</p>` : ""}
+  </details>
+  <div class="row" style="justify-content:space-between">
+    <div class="toggle">
+      <button class="${rep.focus==='staerken'?'sel':''}" onclick="regen('staerken')">Stärken betonen</button>
+      <button class="${rep.focus==='entwicklung'?'sel':''}" onclick="regen('entwicklung')">Entwicklung betonen</button>
+    </div>
+    <button class="btn secondary" onclick="regen()">↻ Neu formulieren</button>
+  </div>
+  <label>Gutachtentext (frei bearbeitbar)</label>
+  <textarea class="report" id="repText">${esc(rep.text)}</textarea>
+  ${notes ? `<label>Deine Beobachtungen aus den Einträgen</label><div class="notes">${notes}</div>` : ""}
+  <div class="row" style="justify-content:space-between">
+    <button class="btn secondary" onclick="navReport(-1)">← vorherige Person</button>
+    <button class="btn" onclick="closeOverlay()">Schließen</button>
+    <button class="btn secondary" onclick="navReport(1)">nächste Person →</button>
+  </div>`}`;
+  const ta = document.getElementById("repText");
+  if (ta) ta.oninput = ev => {
+    S.reports[RP.sid] = Object.assign(S.reports[RP.sid] || { focus:"staerken" }, { text: ev.target.value });
+    save();
+  };
+}
+function regen(focus) {
+  const s = S.students.find(x => x.id === RP.sid), c = calcStudent(RP.sid);
+  const f = focus || S.reports[RP.sid]?.focus || "staerken";
+  S.reports[RP.sid] = { text: Feedback.generate(s, c, f), focus:f };
+  save(); drawReport();
+}
+function navReport(d) {
+  const list = sortedStudents();
+  const i = list.findIndex(x => x.id === RP.sid) + d;
+  if (i < 0 || i >= list.length) return;
+  openReport(list[i].id);
+}
+/* Pfeiltasten im Gutachten-Overlay */
+document.addEventListener("keydown", ev => {
+ if (!RP || document.getElementById("missPop")) return;
+ if (["TEXTAREA","INPUT","SELECT"].includes(document.activeElement.tagName)) return;
+ if (ev.key === "ArrowRight") { ev.preventDefault(); navReport(1); }
+ if (ev.key === "ArrowLeft")  { ev.preventDefault(); navReport(-1); }
+ if (ev.key === "Escape") closeOverlay();
+});
+/* =========================================================
+   Schritt 3: Ergebnisse
+   ========================================================= */
+let DIST_OPEN = false; // Auf-/Zuklappzustand merken
+function renderDistribution(valid) {
+ if (!valid.length) return "";
+ const pts = valid.map(x => x.c.rounded);
+ const n = pts.length;
+ const bar = (label, count, max) => `<div class="distrow ${count ? "" : "zero"}">
+  <span class="lbl">${label}</span>
+  <span class="track"><span style="width:${max ? count / max * 100 : 0}%"></span></span>
+  <span class="cnt">${count} (${Math.round(count / n * 100)} %)</span></div>`;
+ // Punkte 15 … 0
+ const byPts = Array.from({length:16}, (_, i) => 15 - i).map(p => ({ p, c: pts.filter(x => x === p).length }));
+ const maxP = Math.max(...byPts.map(x => x.c));
+ // ganze Noten 1 … 6
+ const byGrade = [1,2,3,4,5,6].map(g => ({ g, c: pts.filter(x => pointsToWhole(x) === g).length }));
+ const maxG = Math.max(...byGrade.map(x => x.c));
+ // Kennzahlen
+ const sorted = [...pts].sort((a,b) => a - b);
+ const median = n % 2 ? sorted[(n-1)/2] : (sorted[n/2-1] + sorted[n/2]) / 2;
+ const under5 = pts.filter(x => x < 5).length;
+ return `<details class="dist" ${DIST_OPEN ? "open" : ""} ontoggle="DIST_OPEN=this.open">
+  <summary>Notenverteilung anzeigen</summary>
+  <div class="distwrap">
+   <div><b style="font-size:.9rem">Nach Punkten</b>
+    ${byPts.map(x => bar(`${x.p} P. (${pointsToGrade(x.p)})`, x.c, maxP)).join("")}</div>
+   <div><b style="font-size:.9rem">Nach ganzen Noten</b>
+    ${byGrade.map(x => bar(`Note ${x.g}`, x.c, maxG)).join("")}
+    <div class="distfacts">
+     Bestes Ergebnis: <b>${sorted[n-1]}</b> P. · Schwächstes: <b>${sorted[0]}</b> P. · Median: <b>${fmt(median)}</b> P.<br>
+     Unter 5 Punkten (defizitär): <b>${under5}</b> von ${n}
+    </div>
+   </div>
+  </div>
+ </details>`;
+}
+function renderResults(el) {
+  const list = sortedStudents();
+  const calcs = list.map(s => ({ s, c: calcStudent(s.id) }));
+  const valid = calcs.filter(x => x.c.total != null);
+  const avg = valid.length ? valid.reduce((a,x) => a + x.c.total, 0) / valid.length : null;
+  el.innerHTML = `
+  <div class="card">
+    <h2>Ergebnisse der Lerngruppe</h2>
+    <p>Ein Klick auf eine Karte öffnet das Gutachten. Es kann editiert werden.</p>
+    <div class="row"><span>Bewertet: <b>${valid.length}</b> von ${list.length} · Kursdurchschnitt: <b>${fmt(avg)}</b> Punkte (${pointsToGrade(avg)})</span></div>${renderDistribution(valid)}
+    <div class="row">
+      <button class="btn" onclick="genAll(false)">Fehlende Gutachten erzeugen</button>
+      <button class="btn secondary" onclick="genAll(true)">Alle Gutachten neu erzeugen</button>
+      <button class="btn secondary" onclick="printReports()">Gutachten drucken</button>
+    </div>
+  </div>
+  <div class="results">
+  ${calcs.map(({s,c}) => `<div class="rescard" style="cursor:pointer" onclick="openReport('${s.id}')">
+    <div><div class="nm">${esc(s.last)}, ${esc(s.first)}</div>
+    <div class="det">${c.total==null ? "noch keine Bewertung" : `${fmt(c.total)} P. · Dezimalnote ${fmt(pointsToDecimal(c.total))}`}</div>
+    <div class="det">${S.reports[s.id]?.text ? "✓ Gutachten vorhanden" : "Gutachten offen"}</div></div>
+    <div class="bignote"><div class="n">${pointsToGrade(c.total)}</div><div class="p">${c.rounded ?? "–"} Punkte</div></div>
+  </div>`).join("")}
+  </div>`;
+}
+function genAll(force) {
+  if (force && !confirm("Alle vorhandenen Gutachten – auch manuell bearbeitete – werden überschrieben. Fortfahren?")) return;
+  for (const s of S.students) {
+    const c = calcStudent(s.id);
+    if (c.total == null) continue;
+    const f = S.reports[s.id]?.focus || "staerken";
+    if (force || !S.reports[s.id]?.text) S.reports[s.id] = { text: Feedback.generate(s, c, f), focus:f };
+  }
+  save(); render();
+}
+function printReports() {
+  const list = sortedStudents().filter(s => S.reports[s.id]?.text);
+  if (!list.length) return alert("Es sind noch keine Gutachten vorhanden.");
+  const w = window.open("", "_blank");
+  if (!w) return alert("Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.");
+  const head = [S.meta.subject, S.meta.group, S.meta.term].filter(Boolean).join(" · ");
+  w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Gutachten ${esc(S.meta.group)}</title>
+  <style>body{font-family:"Segoe UI",sans-serif;color:#1d2733;max-width:780px;margin:30px auto;line-height:1.6}
+  .b{page-break-inside:avoid;border-bottom:1px solid #ccc;padding:14px 0 18px}h1{font-size:1.3rem}h2{font-size:1.1rem;margin:0 0 4px}
+  .m{color:#555;font-size:.9rem;margin-bottom:8px}@media print{.b{page-break-after:always;border:none}}</style></head><body>
+  <h1>Gutachten Sonstige Mitarbeit${head ? " – " + esc(head) : ""}</h1>
+  ${list.map(s => { const c = calcStudent(s.id); return `<div class="b"><h2>${esc(fullName(s))}</h2>
+    <div class="m">Note: ${pointsToGrade(c.total)} · ${c.rounded ?? "–"} Punkte (${fmt(c.total)}) · Dezimalnote ${fmt(pointsToDecimal(c.total))}</div>
+    <div>${esc(S.reports[s.id].text).replace(/\n/g,"<br>")}</div>
+    ${S.meta.teacher ? `<div class="m" style="margin-top:14px">${esc(S.meta.teacher)}</div>` : ""}</div>`; }).join("")}
+  </body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+}
+
+/* =========================================================
+   Schritt 4: Gewichtung
+   ========================================================= */
+function renderSettings(el) {
+  const W = S.settings.weights, U = S.settings.sub;
+  const sw = sumWeights(), su = U.quant + U.qual + U.org;
+  el.innerHTML = `
+  <div class="card">
+  <h2>Bezeichnung der Leistungsarten</h2>
+  <p>Leeres Feld = Standardname. Die Namen gelten für diesen Speicherstand.</p>
+  <div class="grid2">${Object.keys(TYPES).map(k => `<div><label>${esc(TYPE_DEFAULTS[k].label)}</label>
+  <input type="text" maxlength="40" value="${esc((S.settings.typeNames || {})[k] || "")}"
+  placeholder="${esc(TYPE_DEFAULTS[k].label)}" onchange="setTypeName('${k}',this.value)"></div>`).join("")}</div>
+  </div>
+  <div class="card">
+    <h2>Gewichtung der Leistungsbereiche</h2>
+    <p>Lege fest, mit welchem Anteil die einzelnen Bereiche in die Gesamtnote eingehen. Die Summe sollte 100 % ergeben. Ist ein Bereich für eine Person noch nicht belegt, werden die übrigen Gewichte automatisch anteilig hochgerechnet.</p>
+    <div class="grid2">${Object.entries(TYPES).map(([k,t]) =>
+      `<div><label>${t.label} (%)</label><input type="number" min="0" max="100" value="${W[k]}" onchange="setWeight('weights','${k}',this.value)"></div>`).join("")}</div>
+    <p class="${sw===100?'sum-ok':'sum-bad'}">Summe: ${sw} %${sw===100 ? " ✓" : " – bitte auf 100 % anpassen"}</p>
+  </div>
+  <div class="card">
+    <h2>Teilbereiche der Mitarbeit (Notenskala)</h2>
+    <p>Diese Gewichte gelten für Mitarbeitsstunden, die mit der ausführlichen Notenskala bewertet werden.</p>
+    <div class="grid2">${Object.entries(SUBS).map(([k,t]) =>
+      `<div><label>${t} (%)</label><input type="number" min="0" max="100" value="${U[k]}" onchange="setWeight('sub','${k}',this.value)"></div>`).join("")}</div>
+    <p class="${su===100?'sum-ok':'sum-bad'}">Summe: ${su} %${su===100 ? " ✓" : " – bitte auf 100 % anpassen"}</p>
+  </div>
+  <div class="card">
+    <h2>Vereinfachte Skala (fest eingestellt)</h2>
+    <p>Umrechnung der Noten in Punkte: ${Object.entries(GRADE_POINTS).map(([g,p]) => `Note ${g} = ${p} P.`).join(" · ")}</p>
+    <table class="breakdown"><tr><th>Kategorie</th><th>Stufen</th><th>Gewicht</th></tr>
+      ${Object.entries(SIMPLE).map(([key,d]) => `<tr><td>${d.title}</td><td>${d.opts.map(([g,t]) => `${esc(t)} (Note ${g} · ${simplePts(key,g)} P.)`).join("<br>")}</td>
+      <td>${key === "sm" ? "Rest: 100 %, 80 % oder 60 %" : "20 %"}</td></tr>`).join("")}
+    </table>
+    <p class="hint">Kategorien ohne Eintrag werden nicht berücksichtigt. Die vorhandenen Kategorien werden anteilig gewichtet. Ohne Mitarbeitsangabe gilt die Stunde für die Person als „teilweise bewertet“.</p>
+  </div>
+
+   <div class="card">
+    <h2>Eingabe</h2>
+    <label style="font-weight:400"><input type="checkbox" ${S.settings.autoNext ? "checked" : ""} onchange="S.settings.autoNext=this.checked;save();render()">
+      Nach einer vollständigen Bewertung automatisch zur nächsten Person springen.</label>
+  </div>
+
+  <div class="card">
+    <h2>Fehlzeiten</h2>
+    <label style="font-weight:400"><input type="checkbox" ${S.settings.unexZero ? "checked" : ""} onchange="S.settings.unexZero=this.checked;save();render()">
+      Unentschuldigtes Fehlen mit 0 Punkten werten (sonst bleibt der Eintrag für diese Person unberücksichtigt)</label>
+  </div>
+  <div class="card">
+    <h2>Speicherstand zurücksetzen</h2>
+    <p>Löscht alle Daten des aktiven Speicherstands „${esc(REG.active)}“: Lerngruppe, Einträge, Bewertungen und Gutachten. Andere Speicherstände bleiben unverändert.</p>
+    <button class="btn danger" onclick="wipeAll()">Alle Daten löschen</button>
+  </div>`;
+}
+function setWeight(group, k, v) {
+  S.settings[group][k] = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
+  save(); render();
+}
+function wipeAll() {
+  if (!confirm(`Wirklich alle Daten des Speicherstands „${REG.active}“ löschen?`)) return;
+  if (!confirm("Letzte Sicherheitsabfrage: Hast du ein Backup erstellt?")) return;
+  S = defaultState(); save(); render();
+}
+
+/* =========================================================
+   Schritt 5: Export, Sicherung, Speicherstände
+   ========================================================= */
+function cleanName(s) { return String(s || "").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_"); }
+function fileBase() {
+  const base = cleanName(S.settings.backupName) || ("Noten_" + (cleanName(S.meta.group) || cleanName(REG.active) || "Kurs"));
+  return base + "_" + today();
+}
+function renderExport(el) {
+  el.innerHTML = `
+  <div class="card">
+    <h2>Speicherstände (Lerngruppen)</h2>
+    <p>Jeder Speicherstand enthält eine eigene Lerngruppe mit Einträgen, Bewertungen, Gutachten und Gewichtung. Die Daten liegen nur lokal in diesem Browser.</p>
+    <table class="breakdown storelist">
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+      </tr>
+      ${REG.stores.map(n => `
+      <tr>
+        <td>${esc(n)}</td>
+        <td class="row" style="margin:0;">
+          ${n===REG.active ? '<span class="badge">&nbsp;&nbsp;&nbsp;aktiv&nbsp;&nbsp;&nbsp;</span>' : ""}
+          ${n!==REG.active ? `<button class="btn small" onclick="switchStore('${esc(jsq(n))}')">Öffnen</button>` : ""}
+        <button class="btn small secondary" onclick="const x=prompt('Neuer Name:','${esc(jsq(n))}'); if(x!==null) renameStore('${esc(jsq(n))}',x)">Umbenennen</button>
+        <button class="btn small danger" onclick="deleteStore('${esc(jsq(n))}')">Löschen</button>
+        </td>
+      </tr>`).join("")}
+    </table>
+    <label>Neuen Speicherstand anlegen</label>
+    <div class="row" style="margin-top:0">
+      <input type="text" id="newStoreName" placeholder="z. B. Q1 SW-GK 2" style="max-width:320px">
+      <label style="font-weight:400;margin:0"><input type="checkbox" id="newStoreCopy" checked> Gewichtung übernehmen</label>
+      <button class="btn" onclick="newStore(document.getElementById('newStoreName').value, document.getElementById('newStoreCopy').checked)">Anlegen</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Dateiname für Export und Backup</h2>
+    <label>Name (ohne Datum)</label>
+    <input type="text" value="${esc(S.settings.backupName)}" placeholder="leer = Noten_${esc(cleanName(S.meta.group) || cleanName(REG.active))}"
+      oninput="S.settings.backupName=this.value;save();document.getElementById('fnPrev').textContent=fileBase()">
+    <p>Das aktuelle Datum wird automatisch angehängt. Vorschau: <code class="fn" id="fnPrev">${esc(fileBase())}</code> + <code class="fn">_Backup.json</code> bzw. <code class="fn">.csv</code></p>
+  </div>
+  <div class="card">
+    <h2>Export für die Notenverwaltung</h2>
+    <p>Die CSV-Dateien lassen sich direkt in Excel öffnen (Semikolon-getrennt, deutsche Dezimalkommas).</p>
+    <div class="row">
+      <button class="btn" onclick="exportCSV(false)">Notenübersicht als CSV</button>
+      <button class="btn secondary" onclick="exportCSV(true)">Detailtabelle aller Einträge als CSV</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Sicherung (Backup)</h2>
+    <p>Das Backup enthält alle Daten des <b>aktiven</b> Speicherstands „${esc(REG.active)}“.</p>
+    <div class="row">
+    <button class="btn" onclick="exportJSON()">Backup durchführen (JSON)</button>
+    <button class="btn" style="font-weight:400">Backup laden <input type="file" accept=".json" onchange="importJSON(this.files[0], document.getElementById('impNew').checked)"></button>
+    <label class="hint" style="font-weight:400"><input type="checkbox" id="impNew"> als neuen Speicherstand anlegen (sonst wird der aktive Speicherstand ersetzt)</label>
+  </div>`;
+}
+function download(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvCell = v => { const s = String(v ?? ""); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+function exportCSV(detail) {
+  const list = sortedStudents();
+  if (!list.length) return alert("Es sind keine Schüler:innen vorhanden.");
+  let rows;
+  if (!detail) {
+    rows = [["Nachname","Vorname","Punkte (dezimal)","Punkte (gerundet)","Note","Dezimalnote",
+      ...Object.values(TYPES).map(t => t.short + " (Ø)"),"Gutachten"]];
+    list.forEach(s => { const c = calcStudent(s.id);
+      rows.push([s.last, s.first, fmt(c.total), c.rounded ?? "", pointsToGrade(c.total), fmt(pointsToDecimal(c.total)),
+        ...Object.keys(TYPES).map(k => fmt(c.cats[k].value)), S.reports[s.id]?.text || ""]); });
+  } else {
+    const entries = [...S.entries].sort((a,b) => (a.date||"").localeCompare(b.date||""));
+    rows = [["Nachname","Vorname", ...entries.map(e => `${typeShort(e)} ${fmtDate(e.date)}${e.topic ? " – " + e.topic : ""}`)]];
+    list.forEach(s => rows.push([s.last, s.first, ...entries.map(e => {
+      const r = e.ratings[s.id], st = cellState(e, r);
+      return st==="abs" ? "E" : st==="unex" ? "U" : st==="skip" ? "–" : st==="open" ? "" : fmt(ratingValue(e, r));
+    })]));
+  }
+  download(fileBase() + (detail ? "_Details" : "") + ".csv", "\uFEFF" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"), "text/csv;charset=utf-8");
+}
+function exportJSON() {
+  const data = Object.assign({}, S, { _store: REG.active, _app: "mitarbeitsbogen_somi", _version: 2, _exported: new Date().toISOString() });
+  download(fileBase() + "_Backup.json", JSON.stringify(data, null, 2), "application/json");
+}
+function importJSON(f, asNew) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d;
+    try { d = JSON.parse(rd.result); } catch(e) { return alert("Die Datei konnte nicht gelesen werden."); }
+    if (!d || !Array.isArray(d.students) || !Array.isArray(d.entries)) return alert("Die Datei ist kein gültiges Backup dieses Tools.");
+    const state = normalize(d);
+    if (asNew) {
+      let name = prompt("Name des neuen Speicherstands:", d._store || state.meta.group || f.name.replace(/\.json$/i, ""));
+      if (name === null) return;
+      name = checkStoreName(name); if (!name) return;
+      save();
+      localStorage.setItem(DATA_PREFIX + name, JSON.stringify(state));
+      REG.stores.push(name); REG.active = name; saveReg();
+      S = loadStore(name);
+    } else {
+      if (!confirm(`Der aktive Speicherstand „${REG.active}“ wird durch das Backup ersetzt. Fortfahren?`)) return;
+      S = state; save();
+    }
+    render(); alert("Backup erfolgreich wiederhergestellt.");
+  };
+  rd.readAsText(f, "UTF-8");
+}
+
+/* =========================================================
+   Start
+   ========================================================= */
+document.querySelectorAll(".themes button").forEach(b => b.onclick = () => { REG.theme = b.dataset.t; saveReg(); render(); });
+document.getElementById("storeSel").onchange = ev => switchStore(ev.target.value);
+document.getElementById("overlay").addEventListener("mousedown", ev => { if (ev.target.id === "overlay") closeOverlay(); });
+save();
+render();
+/* =========================================================
+   TEIL 5: Speicherdatei (automatisch) + Gesamtsicherung
+   ========================================================= */
+const FS_SUPPORTED = "showSaveFilePicker" in window && "showOpenFilePicker" in window;
+const LASTCHANGE_KEY = "mitarbeitsbogen_somi_lastchange";
+const FS = { handle:null, status:"none", last:null, dirty:false, timer:null };
+const JSON_TYPES = [{ description:"Mitarbeitsbogen-Speicherdatei", accept:{ "application/json":[".json"] } }];
+
+/* ---- alle Speicherstände bündeln / wiederherstellen ---- */
+function allData() {
+  const stores = {};
+  REG.stores.forEach(n => { stores[n] = (n === REG.active) ? S : loadStore(n); });
+  return { _app:"mitarbeitsbogen_somi", _type:"gesamt", _version:2, _saved:new Date().toISOString(),
+           active:REG.active, theme:REG.theme, stores };
+}
+function restoreAll(d) {
+  if (!d || d._type !== "gesamt" || !d.stores) return false;
+  const names = Object.keys(d.stores);
+  if (!names.length) return false;
+  REG.stores.forEach(n => localStorage.removeItem(DATA_PREFIX + n));
+  names.forEach(n => localStorage.setItem(DATA_PREFIX + n, JSON.stringify(normalize(d.stores[n]))));
+  REG = { active: names.includes(d.active) ? d.active : names[0], stores:names, theme: d.theme || REG.theme };
+  localStorage.setItem(REG_KEY, JSON.stringify(REG));
+  localStorage.setItem(LASTCHANGE_KEY, d._saved || new Date().toISOString());
+  S = loadStore(REG.active);
+  closeOverlaySilent();
+  return true;
+}
+function localIsEmpty() {
+  return REG.stores.every(n => { const d = (n === REG.active) ? S : loadStore(n); return !d.students.length && !d.entries.length; });
+}
+
+/* ---- Datei-Verknüpfung im Browser merken (IndexedDB) ---- */
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("mitarbeitsbogen_somi_fs", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbSet(v) {
+  try {
+    const db = await idbOpen();
+    await new Promise(res => { const tx = db.transaction("h","readwrite");
+      v ? tx.objectStore("h").put(v,"file") : tx.objectStore("h").delete("file");
+      tx.oncomplete = res; tx.onerror = res; });
+  } catch(e) {}
+}
+async function idbGet() {
+  try {
+    const db = await idbOpen();
+    return await new Promise(res => { const q = db.transaction("h").objectStore("h").get("file");
+      q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); });
+  } catch(e) { return null; }
+}
+
+/* ---- Speichern abfangen: jede Änderung markieren und ggf. in Datei schreiben ---- */
+function markDirty() {
+  FS.dirty = true;
+  localStorage.setItem(LASTCHANGE_KEY, new Date().toISOString());
+  if (FS.handle && FS.status === "ok") { clearTimeout(FS.timer); FS.timer = setTimeout(writeFile, 800); }
+  updFS();
+}
+const _baseSave = save, _baseSaveReg = saveReg;
+save = function() { _baseSave(); markDirty(); };
+saveReg = function() { _baseSaveReg(); markDirty(); };
+
+async function writeFile() {
+  if (!FS.handle) return;
+  try {
+    if ((await FS.handle.queryPermission({ mode:"readwrite" })) !== "granted") { FS.status = "perm"; updFS(); return; }
+    const w = await FS.handle.createWritable();
+    await w.write(JSON.stringify(allData(), null, 2));
+    await w.close();
+    FS.last = new Date(); FS.dirty = false; FS.status = "ok";
+  } catch(e) { console.error(e); FS.status = "err"; }
+  updFS();
+}
+async function readHandle(h) {
+  const txt = (await (await h.getFile()).text()).trim();
+  if (!txt) return { empty:true };
+  try { return { data: JSON.parse(txt) }; } catch(e) { return { invalid:true }; }
+}
+/* Datei mit Browserdaten abgleichen, bevor geschrieben wird */
+async function syncWithFile(h, askAlways) {
+  const r = await readHandle(h);
+  if (r.invalid) { alert("Die Datei ist keine gültige Speicherdatei."); return false; }
+  if (r.data && r.data._type !== "gesamt") { alert("Das ist ein Einzel-Backup, keine Speicherdatei. Einzel-Backups bitte unten über „Backup wiederherstellen“ laden."); return false; }
+  if (r.data) {
+    const fileTime = r.data._saved || "", localTime = localStorage.getItem(LASTCHANGE_KEY) || "";
+    if (localIsEmpty()) restoreAll(r.data);
+    else if (askAlways || fileTime > localTime) {
+      if (confirm(`Die Speicherdatei enthält ${Object.keys(r.data.stores).length} Speicherstand/-stände (gespeichert ${new Date(fileTime).toLocaleString("de-DE")}).\n\nOK = Daten AUS DER DATEI laden (ersetzt die Daten im Browser)\nAbbrechen = Daten AUS DEM BROWSER in die Datei schreiben`)) restoreAll(r.data);
+    }
+  }
+  FS.handle = h; FS.status = "ok";
+  await idbSet(h);
+  await writeFile();
+  render();
+  return true;
+}
+
+/* ---- Bedienaktionen ---- */
+async function fsCreate() {
+  try {
+    const h = await window.showSaveFilePicker({ suggestedName:"_SoMi_Speicher.json", types:JSON_TYPES });
+    await syncWithFile(h, false);
+  } catch(e) { if (e.name !== "AbortError") alert("Fehler beim Anlegen der Datei: " + e.message); }
+}
+async function fsOpen() {
+  try {
+    const [h] = await window.showOpenFilePicker({ types:JSON_TYPES });
+    if ((await h.requestPermission({ mode:"readwrite" })) !== "granted") return alert("Ohne Schreibrecht kann nicht automatisch gespeichert werden.");
+    await syncWithFile(h, true);
+  } catch(e) { if (e.name !== "AbortError") alert("Fehler beim Öffnen der Datei: " + e.message); }
+}
+async function fsReconnect() {
+  if (!FS.handle) return fsOpen();
+  try {
+    if ((await FS.handle.requestPermission({ mode:"readwrite" })) !== "granted") return;
+    await syncWithFile(FS.handle, false);
+  } catch(e) { alert("Die Datei ist nicht mehr erreichbar (verschoben oder gelöscht?). Bitte erneut auswählen."); FS.handle = null; FS.status = "none"; await idbSet(null); updFS(); render(); }
+}
+async function fsDisconnect() {
+  if (!confirm("Verbindung zur Speicherdatei trennen? Die Datei selbst bleibt erhalten.")) return;
+  FS.handle = null; FS.status = "none"; await idbSet(null); updFS(); render();
+}
+function exportAll() {
+  const name = "_SoMi_Gesamtsicherung_" + today() + ".json";
+  download(name, JSON.stringify(allData(), null, 2), "application/json");
+  if (!FS.handle) FS.dirty = false;
+  updFS();
+}
+function importAll(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try { d = JSON.parse(rd.result); } catch(e) { return alert("Die Datei konnte nicht gelesen werden."); }
+    if (!d || d._type !== "gesamt") return alert("Das ist keine Gesamtsicherung. Einzel-Backups bitte über „Backup wiederherstellen“ laden.");
+    if (!confirm(`ALLE Speicherstände in diesem Browser werden durch ${Object.keys(d.stores).length} Speicherstand/-stände aus der Datei ersetzt. Fortfahren?`)) return;
+    restoreAll(d); markDirty(); render(); alert("Gesamtsicherung wiederhergestellt.");
+  };
+  rd.readAsText(f, "UTF-8");
+}
+
+/* ---- Statusanzeige in der Kopfzeile ---- */
+function updFS() {
+  const el = document.getElementById("fsStatus");
+  if (!el) return;
+  const t = FS.last ? FS.last.toLocaleTimeString("de-DE", { hour:"2-digit", minute:"2-digit", second:"2-digit" }) : "";
+  let txt, act;
+  if (FS.status === "ok")        { txt = `💾 ${esc(FS.handle.name)} · ${FS.dirty ? "speichert …" : "gespeichert " + t}`; act = "go('export')"; }
+  else if (FS.status === "perm") { txt = "⚠ Speicherdatei getrennt – hier klicken zum Verbinden"; act = "fsReconnect()"; }
+  else if (FS.status === "err")  { txt = "⚠ Fehler beim Speichern in Datei – hier klicken"; act = "fsReconnect()"; }
+  else { txt = FS.dirty ? "⚠ Nur im Browser gespeichert – bitte sichern" : "Nur im Browser gespeichert"; act = "go('export')"; }
+  el.innerHTML = `<button class="btn small secondary" onclick="${act}">${txt}</button>`;
+}
+
+/* ---- Karte im Schritt „Export & Sicherung“ ---- */
+const _baseRenderExport = renderExport;
+renderExport = function(el) {
+  _baseRenderExport(el);
+  const ffFile = location.protocol === "file:" && /firefox/i.test(navigator.userAgent);
+  el.insertAdjacentHTML("afterbegin", `
+  <div class="card">
+    <h2>Speicherdatei (empfohlen)</h2>
+    ${ffFile ? `<p class="hint warn">Firefox speichert bei lokal geöffneten Dateien unzuverlässig. Nutze bitte regelmäßig die Gesamtsicherung, oder öffne das Tool in Chrome bzw. Edge.</p>` : ""}
+    ${FS_SUPPORTED ? `
+      <p>Alle Speicherstände werden bei jeder Änderung automatisch in eine Datei auf deinem Rechner geschrieben, zum Beispiel in deinen Dienst-Ordner. Nach einem Neustart des Browsers genügt ein Klick auf die Statusanzeige oben, um die Verbindung zu erneuern.</p>
+      ${FS.handle ? `<p>Verbunden mit: <code class="fn">${esc(FS.handle.name)}</code> ${FS.status === "ok" ? '<span class="badge">aktiv</span>' : "(getrennt)"}</p>` : `<p class="hint warn">Noch keine Speicherdatei verbunden. Die Daten liegen nur im Browser.</p>`}
+      <div class="row">
+        <button class="btn" onclick="fsCreate()">Neue Speicherdatei anlegen</button>
+        <button class="btn secondary" onclick="fsOpen()">Vorhandene Speicherdatei öffnen</button>
+        ${FS.handle && FS.status !== "ok" ? `<button class="btn" onclick="fsReconnect()">Verbindung wiederherstellen</button>` : ""}
+        ${FS.handle ? `<button class="btn small danger" onclick="fsDisconnect()">Verbindung trennen</button>` : ""}
+      </div>`
+    : `<p class="hint warn">Bitte eine Gesamtsicherung anlegen! Beim Schließen des Tabs erfolgt eine Erinnerung an ungesicherte Änderungen.</p>`}
+    <h2>Gesamtsicherung (alle Speicherstände)</h2>
+    <div class="row" style="margin-top:4px">
+      <button class="btn secondary" onclick="exportAll()">Gesamtsicherung durchführen</button>
+      <button class="btn secondary">Gesamtsicherung laden: <input type="file" accept=".json" onchange="importAll(this.files[0])"></button>
+    </div>
+  </div>`);
+};
+
+/* ---- Start der Dateifunktion ---- */
+(async function fsInit() {
+  const box = document.createElement("div");
+  box.id = "fsStatus"; box.className = "storebox";
+  document.querySelector(".headtools").prepend(box);
+  if (navigator.storage && navigator.storage.persist) { try { await navigator.storage.persist(); } catch(e) {} }
+  if (FS_SUPPORTED) {
+    const h = await idbGet();
+    if (h) {
+      FS.handle = h;
+      try {
+        if ((await h.queryPermission({ mode:"readwrite" })) === "granted") await syncWithFile(h, false);
+        else FS.status = "perm";
+      } catch(e) { FS.status = "perm"; }
+    }
+  }
+  updFS(); render();
+})();
+window.addEventListener("beforeunload", ev => {
+  if (FS.dirty && FS.status !== "ok") { ev.preventDefault(); ev.returnValue = ""; }
+});
+
+</script>
+
+</body>
+</html>
+
+
+
+
