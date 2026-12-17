@@ -166,28 +166,46 @@ header h1{font-size:.95rem}
     .person{background:#fff !important;border:none;border-bottom:1px solid #ccc;border-radius:0;min-height:0;padding:3px 4px;color:#000 !important;font-weight:700}
     .group.empty-print .hint-empty{display:block}
   }
+  /* Einklappbare Navigationsleiste */
+#mainBar{flex-wrap:nowrap;align-items:flex-start;gap:8px}
+#mainBar .bar-inner{
+  display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;flex:1;min-width:0;
+}
+#mainBar.collapsed{padding-top:2px;padding-bottom:2px;min-height:0}
+#mainBar.collapsed .bar-inner{display:none}
+.collapse-btn{
+  flex:none;min-width:44px;padding:0 10px;font-size:.85rem;
+  border:2px solid var(--accent);color:var(--accent-d);background:#fff;font-weight:600;
+}
+#mainBar.collapsed .collapse-btn{margin-left:auto;min-height:32px}
+
 </style>
 
 </head>
 <body>
 
-<header>
-  <label class="file-btn" id="fileLabel">
-    <input type="file" id="fileInput" accept=".txt,text/plain">
-    Namensliste (.txt) öffnen
-  </label>
-  <div class="ctrl">
-    <label for="modeSel">Einteilung:</label>
-    <select id="modeSel" aria-label="Einteilungsart">
-      <option value="size">Max. Personen pro Gruppe</option>
-      <option value="count">Anzahl der Gruppen</option>
-    </select>
-    <input type="number" id="numInput" min="1" max="200" value="4" inputmode="numeric" aria-label="Wert">
+<header id="mainBar">
+  <div class="bar-inner" id="barInner">
+    <label class="file-btn" id="fileLabel">
+      <input type="file" id="fileInput" accept=".txt,text/plain">
+      Namensliste (.txt) öffnen
+    </label>
+    <div class="ctrl">
+      <label for="modeSel">Einteilung:</label>
+      <select id="modeSel" aria-label="Einteilungsart">
+        <option value="size">Max. Personen pro Gruppe</option>
+        <option value="count">Anzahl der Gruppen</option>
+      </select>
+      <input type="number" id="numInput" min="1" max="200" value="4" inputmode="numeric" aria-label="Wert">
+    </div>
+    <button class="primary" id="drawBtn">Auslosen</button>
+    <span class="spacer"></span>
+    <button class="subtle" id="attBtn" title="Abwesenheiten verwalten">Anwesenheit</button>
+    <button class="subtle" id="printBtn" title="Gruppen drucken">Drucken</button>
   </div>
-  <button class="primary" id="drawBtn">Auslosen</button>
-<button class="subtle" id="attBtn" title="Abwesenheiten verwalten">Anwesenheit</button>
-<button class="subtle" id="printBtn" title="Gruppen drucken">Drucken</button>
+  <button id="collapseBtn" class="collapse-btn" aria-expanded="true" aria-controls="barInner" title="Leiste ein-/ausklappen">▲</button>
 </header>
+
 
 <main>
   <div id="messages" aria-live="polite"></div>
@@ -609,6 +627,26 @@ if(els.print){
   });
 }
 
+/* ---------- Leiste ein-/ausklappen ---------- */
+(function(){
+  var bar=document.getElementById("mainBar");
+  var btn=document.getElementById("collapseBtn");
+  if(!bar||!btn)return;
+  function apply(collapsed){
+    bar.classList.toggle("collapsed",collapsed);
+    btn.textContent=collapsed?"▼":"▲";
+    btn.setAttribute("aria-expanded",collapsed?"false":"true");
+    btn.title=collapsed?"Leiste einblenden":"Leiste ausblenden";
+  }
+  var saved=false;
+  try{saved=localStorage.getItem("barCollapsed")==="1";}catch(_){}
+  apply(saved);
+  btn.addEventListener("click",function(){
+    var c=!bar.classList.contains("collapsed");
+    apply(c);
+    try{localStorage.setItem("barCollapsed",c?"1":"0");}catch(_){}
+  });
+})();
 
   render();
 })();
