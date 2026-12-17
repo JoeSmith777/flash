@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Gruppenbildung im Unterricht</title>
+
+<style>
+  :root{
+    --bg:#bcd6d2; --panel:#ffffff; --ink:#1f2d2b; --muted:#5a6b68;
+    --accent:#2f7f79; --accent-d:#256560; --line:#c9d6d3;
+    --warn:#b4541a; --warn-bg:#fdf1e7; --err:#a62b2b; --err-bg:#fbeaea;
+    --drop:#e3f3f1; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:17px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{
+    min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--line);
+    background:#fff; cursor:pointer;
+  }
+  button:hover{border-color:var(--accent)}
+  button:focus-visible,.person:focus-visible,.group:focus-visible,input:focus-visible,select:focus-visible{
+    outline:3px solid #7cc4bd; outline-offset:2px;
+  }
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:var(--accent-d)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Kopfleiste */
+  header{
+    display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;
+    padding:8px 14px; background:var(--panel); border-bottom:2px solid #9fbfba;
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{font-size:1.05rem;margin:0 8px 0 0;font-weight:650}
+  .ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ctrl label{color:var(--muted);font-size:.9rem}
+  select,input[type=number]{
+    min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;
+  }
+  input[type=number]{width:76px}
+  .file-btn{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;
+    border:1px dashed var(--accent);color:var(--accent-d);cursor:pointer;background:#fff;
+  }
+  .file-btn input{position:absolute;opacity:0;width:1px;height:1px}
+  .file-btn:focus-within{outline:3px solid #7cc4bd;outline-offset:2px}
+  .spacer{flex:1}
+  .subtle{background:transparent;border-color:transparent;color:var(--muted)}
+  .subtle:hover{border-color:var(--line);color:var(--ink)}
+
+  main{padding:14px;max-width:1500px;margin:0 auto}
+  .status{
+    display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px;color:#2f4a46;font-size:.95rem;font-weight:500;
+  }
+  .msg{padding:10px 14px;border-radius:10px;margin-bottom:10px;border:1px solid}
+  .msg.warn{background:var(--warn-bg);color:var(--warn);border-color:#f0cfb4}
+  .msg.err{background:var(--err-bg);color:var(--err);border-color:#eec3c3}
+  .msg.info{background:#e9f4f3;color:var(--accent-d);border-color:#c4e2df}
+
+  .empty-state{
+    text-align:center;color:var(--muted);padding:60px 20px;border:2px dashed #8fb1ab;
+    border-radius:var(--radius);background:rgba(255,255,255,.7);
+  }
+
+  /* Gruppen */
+  .groups{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-items:start;
+  }
+  .group{
+    background:var(--panel);border:2px solid #8fb1ab;border-radius:var(--radius);
+    padding:10px;min-height:130px;transition:background .12s,border-color .12s;
+    box-shadow:0 2px 6px rgba(31,45,43,.12);
+  }
+  .group.unassigned{border-style:dashed;border-color:#e0a574;background:#fffaf5}
+  .group h2{
+    margin:0 0 8px;font-size:1rem;display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .group h2 small{color:var(--muted);font-weight:400}
+  .members{display:flex;flex-direction:column;gap:6px;min-height:52px}
+  .group .hint-empty{color:var(--muted);font-size:.9rem;padding:12px 4px;text-align:center}
+  .person{
+    display:flex;align-items:center;min-height:46px;padding:6px 12px;border-radius:10px;
+    background:#e6f1ef;border:1px solid #b5d0cb;cursor:grab;user-select:none;-webkit-user-select:none;
+    touch-action:none;font-weight:700;
+  }
+  .unassigned .person{background:#fff1e3;border-color:#efcaa5}
+  .person.selected{background:var(--accent);color:#fff;border-color:var(--accent-d)}
+  .person.dragging-src{opacity:.35}
+  .person.drop-target{outline:3px solid var(--accent);background:var(--drop);color:var(--ink)}
+  .group.drop-target{background:var(--drop);border-color:var(--accent)}
+  .group.move-target{cursor:pointer;border-color:var(--accent);background:#f2faf9}
+  .ghost{
+    position:fixed;z-index:1000;pointer-events:none;padding:10px 16px;border-radius:10px;
+    background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;
+    transform:translate(-50%,-120%);
+  }
+
+  /* Aktionsleiste bei Auswahl */
+  .selbar{
+    position:sticky;bottom:10px;margin-top:14px;display:none;gap:10px;align-items:center;flex-wrap:wrap;
+    background:#1f2d2b;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:15;
+  }
+  .selbar.show{display:flex}
+  .selbar button{background:#fff;color:var(--ink)}
+
+  /* Overlay */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,30,28,.5);display:none;z-index:100;
+    align-items:center;justify-content:center;padding:16px;
+  }
+  .overlay.show{display:flex}
+  .dialog{
+    background:var(--panel);border-radius:16px;max-width:760px;width:100%;max-height:90vh;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .dialog header{position:static;border-radius:0}
+  .dialog .body{padding:14px;overflow:auto}
+  .attend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .att{
+    min-height:50px;text-align:left;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:#eaf5f3;border:1px solid #bfe0dc;font-weight:700;
+  }
+  .att.absent{background:#f3f3f3;color:#888;text-decoration:line-through;border-color:#ddd}
+  .att .tag{font-size:.8rem;text-decoration:none;display:inline-block;font-weight:400}
+
+  /* Druck */
+  .print-title{display:none}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    header,.status,.msg,.selbar,.overlay,.no-print{display:none !important}
+    .print-title{display:block;margin:0 0 10px;font-size:16pt}
+    main{padding:0;max-width:none}
+    .groups{grid-template-columns:repeat(3,1fr);gap:10px}
+    .group{break-inside:avoid;border:1.5px solid #444;min-height:0;box-shadow:none}
+    .group.unassigned{border-style:dashed}
+    .person{background:#fff !important;border:none;border-bottom:1px solid #ccc;border-radius:0;min-height:0;padding:3px 4px;color:#000 !important;font-weight:700}
+    .group.empty-print .hint-empty{display:block}
+  }
+</style>
+
+</head>
+<body>
+
+<header>
+  <label class="file-btn" id="fileLabel">
+    <input type="file" id="fileInput" accept=".txt,text/plain">
+    Namensliste (.txt) öffnen
+  </label>
+  <div class="ctrl">
+    <label for="modeSel">Einteilung:</label>
+    <select id="modeSel" aria-label="Einteilungsart">
+      <option value="size">Max. Personen pro Gruppe</option>
+      <option value="count">Anzahl der Gruppen</option>
+    </select>
+    <input type="number" id="numInput" min="1" max="200" value="4" inputmode="numeric" aria-label="Wert">
+  </div>
+  <button class="primary" id="drawBtn">Auslosen</button>
+  <button class="secondary" id="drawBtn" title="Abwesenheiten verwalten">Anwesenheit</button>
+</header>
+
+<main>
+  <div id="messages" aria-live="polite"></div>
+  <div class="status" id="status"></div>
+  <h2 class="print-title" id="printTitle">Gruppeneinteilung</h2>
+  <div id="content"></div>
+  <div class="selbar" id="selbar" role="region" aria-label="Aktionen für ausgewählte Person">
+    <span id="selText"></span>
+    <button id="cancelSel">Auswahl aufheben</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="dialog">
+    <header>
+      <h1 id="ovTitle">Anwesenheit</h1>
+      <span class="spacer"></span>
+      <button id="allPresent">Alle anwesend</button>
+      <button class="primary" id="closeOv">Schließen</button>
+    </header>
+    <div class="body">
+      <p style="margin-top:0;color:var(--muted)">Antippen markiert eine Person als abwesend bzw. wieder anwesend.</p>
+      <div class="attend-grid" id="attendGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Zustand ---------- */
+  // people: [{id, name, present}]
+  // groups: Array von Arrays mit Personen-IDs (Index = Gruppe)
+  // unassigned: IDs anwesender, aber noch nicht zugeteilter Personen
+  var state = {
+    people: [], groups: [], unassigned: [], drawn: false, fileName: "",
+    selected: null // Personen-ID
+  };
+  var $ = function(id){return document.getElementById(id)};
+  var els = {
+    file:$("fileInput"), mode:$("modeSel"), num:$("numInput"), draw:$("drawBtn"),
+    att:$("attBtn"), print:$("printBtn"), msgs:$("messages"), status:$("status"),
+    content:$("content"), overlay:$("overlay"), grid:$("attendGrid"),
+    close:$("closeOv"), allPresent:$("allPresent"), selbar:$("selbar"),
+    selText:$("selText"), cancelSel:$("cancelSel"), printTitle:$("printTitle")
+  };
+
+  /* ---------- Hilfsfunktionen ---------- */
+  function byId(id){
+    for(var i=0;i<state.people.length;i++) if(state.people[i].id===id) return state.people[i];
+    return null;
+  }
+  function shuffle(a){
+    var arr=a.slice();
+    var rnd=function(n){
+      if(window.crypto&&crypto.getRandomValues){
+        var b=new Uint32Array(1);crypto.getRandomValues(b);return b[0]%n;
+      }
+      return Math.floor(Math.random()*n);
+    };
+    for(var i=arr.length-1;i>0;i--){var j=rnd(i+1);var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+    return arr;
+  }
+  function presentIds(){
+    return state.people.filter(function(p){return p.present}).map(function(p){return p.id});
+  }
+  function showMsg(type,text){
+    els.msgs.innerHTML="";
+    if(!text) return;
+    var d=document.createElement("div");
+    d.className="msg "+type; d.textContent=text; els.msgs.appendChild(d);
+  }
+  function locate(id){
+    if(state.unassigned.indexOf(id)>=0) return {g:-1,i:state.unassigned.indexOf(id)};
+    for(var g=0;g<state.groups.length;g++){
+      var i=state.groups[g].indexOf(id);
+      if(i>=0) return {g:g,i:i};
+    }
+    return null;
+  }
+  function removeFromAll(id){
+    var u=state.unassigned.indexOf(id); if(u>=0) state.unassigned.splice(u,1);
+    state.groups.forEach(function(g){var i=g.indexOf(id); if(i>=0) g.splice(i,1);});
+  }
+
+  /* ---------- Datei laden ---------- */
+  els.file.addEventListener("change",function(){
+    var f=els.file.files&&els.file.files[0];
+    if(!f){return;}
+    if(!/\.txt$/i.test(f.name) && f.type && f.type.indexOf("text")!==0){
+      showMsg("err","Bitte eine Textdatei (.txt) auswählen.");
+      els.file.value="";return;
+    }
+    var r=new FileReader();
+    r.onload=function(){
+      var text=String(r.result||"").replace(/^\uFEFF/,"");
+      var names=text.split(/\r\n|\n|\r/).map(function(s){return s.trim()}).filter(function(s){return s.length>0});
+      if(!names.length){
+        showMsg("err","Die Datei enthält keine Namen. Pro Zeile muss ein Name stehen.");
+        els.file.value="";return;
+      }
+      state.people=names.map(function(n,i){return {id:i+1,name:n,present:true}});
+      state.fileName=f.name; state.groups=[]; state.unassigned=[]; state.drawn=false; state.selected=null;
+      showMsg("info",names.length+" Namen geladen. Wähle die Einteilungsart und klicke auf „Auslosen“.");
+      render();
+      draw(true);
+      els.file.value="";
+    };
+    r.onerror=function(){showMsg("err","Die Datei konnte nicht gelesen werden.");};
+    r.readAsText(f,"UTF-8");
+  });
+
+  /* ---------- Auslosen ---------- */
+  function readNumber(){
+    var raw=String(els.num.value).trim();
+    var n=Number(raw);
+    if(raw===""||!isFinite(n)||Math.floor(n)!==n||n<1){return null;}
+    return n;
+  }
+  function draw(silent){
+    if(!state.people.length){showMsg("err","Bitte zuerst eine Namensliste (.txt) öffnen.");return;}
+    var n=readNumber();
+    if(n===null){showMsg("err","Bitte eine ganze Zahl von mindestens 1 eingeben.");els.num.focus();return;}
+    var ids=shuffle(presentIds());
+    if(!ids.length){showMsg("warn","Es sind keine anwesenden Personen vorhanden. Bitte im Menü „Anwesenheit“ Personen aktivieren.");
+      state.groups=[];state.unassigned=[];state.drawn=true;render();return;}
+    var k;
+    var notes=[];
+    if(els.mode.value==="size"){
+      k=Math.ceil(ids.length/n);
+      if(n>ids.length) notes.push("Die Gruppengröße ist größer als die Zahl der anwesenden Personen – es entsteht eine Gruppe.");
+    }else{
+      k=n;
+      if(k>ids.length){
+        notes.push("Es gibt mehr Gruppen als anwesende Personen ("+ids.length+"). Einige Gruppen bleiben leer.");
+      }
+    }
+    if(k>200){showMsg("err","Maximal 200 Gruppen sind möglich.");return;}
+    var groups=[];for(var i=0;i<k;i++)groups.push([]);
+    // gleichmäßig verteilen (Round-Robin über zufällige Reihenfolge)
+    ids.forEach(function(id,idx){groups[idx%k].push(id);});
+    state.groups=groups;state.unassigned=[];state.drawn=true;state.selected=null;
+    showMsg(notes.length?"warn":"",notes.join(" "));
+    if(!notes.length&&!silent)showMsg("","");
+    render();
+  }
+  els.draw.addEventListener("click",function(){draw(false);});
+  els.num.addEventListener("keydown",function(e){if(e.key==="Enter")draw(false);});
+  els.mode.addEventListener("change",function(){
+    els.num.value = els.mode.value==="size" ? 4 : 3;
+  });
+
+  /* ---------- Rendern ---------- */
+  function personEl(id){
+    var p=byId(id);
+    var d=document.createElement("div");
+    d.className="person"+(state.selected===id?" selected":"");
+    d.setAttribute("role","button");
+    d.setAttribute("tabindex","0");
+    d.setAttribute("data-id",id);
+    d.setAttribute("aria-pressed",state.selected===id?"true":"false");
+    d.setAttribute("aria-label",p.name+(state.selected===id?" (ausgewählt)":""));
+    d.textContent=p.name;
+    return d;
+  }
+  function groupEl(title,ids,index,isUn){
+    var g=document.createElement("section");
+    g.className="group"+(isUn?" unassigned":"")+(state.selected!==null?" move-target":"");
+    g.setAttribute("data-group",index);
+    g.setAttribute("aria-label",title);
+    var h=document.createElement("h2");
+    h.innerHTML="<span></span><small></small>";
+    h.firstChild.textContent=title;
+    h.lastChild.textContent=ids.length+(ids.length===1?" Person":" Personen");
+    g.appendChild(h);
+    var m=document.createElement("div");m.className="members";
+    if(!ids.length){
+      var e=document.createElement("div");e.className="hint-empty";
+      e.textContent=isUn?"Niemand":"Leer – hierher ziehen";
+      m.appendChild(e);
+    }
+    ids.forEach(function(id){m.appendChild(personEl(id));});
+    g.appendChild(m);
+    return g;
+  }
+  function render(){
+    var total=state.people.length, pres=presentIds().length;
+    els.status.innerHTML="";
+    if(total){
+      var s=document.createElement("span");
+      s.textContent=(state.fileName?state.fileName+" · ":"")+pres+" von "+total+" anwesend"+
+        (state.drawn?" · "+state.groups.length+" Gruppen":"");
+      els.status.appendChild(s);
+    }
+    els.content.innerHTML="";
+    if(!total){
+      els.content.innerHTML='<div class="empty-state"><p style="font-size:1.2rem;margin:0 0 6px">Noch keine Namensliste geladen</p><p style="margin:0">Öffne oben eine <strong>.txt</strong>-Datei mit einem Namen pro Zeile.</p></div>';
+    }else if(!state.drawn){
+      els.content.innerHTML='<div class="empty-state">Klicke auf „Auslosen“, um die Gruppen zu bilden.</div>';
+    }else{
+      var wrap=document.createElement("div");wrap.className="groups";
+      if(state.unassigned.length){
+        wrap.appendChild(groupEl("Noch nicht zugeteilt",state.unassigned,-1,true));
+      }
+      state.groups.forEach(function(ids,i){
+        wrap.appendChild(groupEl("Gruppe "+(i+1),ids,i,false));
+      });
+      els.content.appendChild(wrap);
+    }
+    // Auswahlleiste
+    if(state.selected!==null&&byId(state.selected)){
+      els.selbar.classList.add("show");
+      els.selText.textContent="„"+byId(state.selected).name+"“ ausgewählt: Tippe auf eine andere Person zum Tauschen oder auf eine Gruppe zum Verschieben.";
+    }else{
+      state.selected=null;els.selbar.classList.remove("show");
+    }
+    // Druck-Titel
+    els.printTitle.textContent="Gruppeneinteilung"+(state.fileName?" – "+state.fileName.replace(/\.txt$/i,""):"");
+  }
+
+  /* ---------- Aktionen: tauschen / verschieben ---------- */
+  function swap(a,b){
+    if(a===b)return;
+    var la=locate(a), lb=locate(b);
+    if(!la||!lb)return;
+    var A=la.g===-1?state.unassigned:state.groups[la.g];
+    var B=lb.g===-1?state.unassigned:state.groups[lb.g];
+    A[la.i]=b; B[lb.i]=a;
+  }
+  function moveTo(id,gi){
+    var loc=locate(id);if(!loc)return;
+    if(loc.g===gi)return;
+    removeFromAll(id);
+    if(gi===-1) state.unassigned.push(id);
+    else if(state.groups[gi]) state.groups[gi].push(id);
+  }
+
+  /* ---------- Klick-/Tastaturbedienung ---------- */
+  function selectPerson(id){
+    state.selected=(state.selected===id)?null:id;
+    render();
+    if(state.selected!==null){
+      var el=els.content.querySelector('.person[data-id="'+id+'"]');
+      if(el)el.focus();
+    }
+  }
+  function handleActivatePerson(id){
+    if(state.selected===null){selectPerson(id);return;}
+    if(state.selected===id){selectPerson(id);return;}
+    var sel=state.selected;
+    swap(sel,id);state.selected=null;render();
+    var el=els.content.querySelector('.person[data-id="'+sel+'"]');if(el)el.focus();
+  }
+  function handleActivateGroup(gi){
+    if(state.selected===null)return;
+    var sel=state.selected;
+    moveTo(sel,gi);state.selected=null;render();
+    var el=els.content.querySelector('.person[data-id="'+sel+'"]');if(el)el.focus();
+  }
+  els.cancelSel.addEventListener("click",function(){state.selected=null;render();});
+
+  els.content.addEventListener("keydown",function(e){
+    var p=e.target.closest&&e.target.closest(".person");
+    var g=e.target.closest&&e.target.closest(".group");
+    if(e.key==="Escape"&&state.selected!==null){state.selected=null;render();return;}
+    if((e.key==="Enter"||e.key===" ")){
+      if(p){e.preventDefault();handleActivatePerson(Number(p.getAttribute("data-id")));}
+      else if(g&&state.selected!==null&&e.target===g){e.preventDefault();handleActivateGroup(Number(g.getAttribute("data-group")));}
+    }
+    // Pfeiltasten: Fokus zwischen Personen
+    if(p&&(e.key==="ArrowDown"||e.key==="ArrowUp")){
+      var all=Array.prototype.slice.call(els.content.querySelectorAll(".person"));
+      var i=all.indexOf(p),n=all[i+(e.key==="ArrowDown"?1:-1)];
+      if(n){e.preventDefault();n.focus();}
+    }
+  });
+  // Gruppen per Tastatur anwählbar machen, wenn eine Person gewählt ist
+  var obs=new MutationObserver(function(){
+    els.content.querySelectorAll(".group").forEach(function(g){
+      if(state.selected!==null)g.setAttribute("tabindex","0");else g.removeAttribute("tabindex");
+    });
+  });
+  obs.observe(els.content,{childList:true,subtree:true});
+
+  /* ---------- Drag-and-drop (Pointer Events: Maus + Touch) ---------- */
+  var drag=null;
+  els.content.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    var p=e.target.closest(".person");
+    if(!p)return;
+    drag={
+      id:Number(p.getAttribute("data-id")),el:p,startX:e.clientX,startY:e.clientY,
+      active:false,ghost:null,pid:e.pointerId,hoverP:null,hoverG:null
+    };
+  });
+  window.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.pid)return;
+    var dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(!drag.active){
+      if(Math.hypot(dx,dy)<8)return;
+      drag.active=true;
+      drag.el.classList.add("dragging-src");
+      var gh=document.createElement("div");gh.className="ghost";gh.textContent=byId(drag.id).name;
+      document.body.appendChild(gh);drag.ghost=gh;
+      try{drag.el.setPointerCapture(e.pointerId);}catch(_){}
+    }
+    e.preventDefault();
+    drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+    // Ziel ermitteln
+    var t=document.elementFromPoint(e.clientX,e.clientY);
+    clearHover();
+    if(!t)return;
+    var tp=t.closest(".person"),tg=t.closest(".group");
+    if(tp&&Number(tp.getAttribute("data-id"))!==drag.id){
+      tp.classList.add("drop-target");drag.hoverP=tp;
+    }else if(tg&&!tp){
+      tg.classList.add("drop-target");drag.hoverG=tg;
+    }else if(tg&&tp){ // über sich selbst: Gruppe markieren
+      tg.classList.add("drop-target");drag.hoverG=tg;
+    }
+    autoScroll(e.clientY);
+  },{passive:false});
+  function clearHover(){
+    if(!drag)return;
+    if(drag.hoverP){drag.hoverP.classList.remove("drop-target");drag.hoverP=null;}
+    if(drag.hoverG){drag.hoverG.classList.remove("drop-target");drag.hoverG=null;}
+  }
+  function autoScroll(y){
+    var m=70;
+    if(y<m+60)window.scrollBy(0,-12);
+    else if(y>window.innerHeight-m)window.scrollBy(0,12);
+  }
+  function endDrag(e,cancel){
+    if(!drag||e.pointerId!==drag.pid)return;
+    var d=drag;drag=null;
+    if(!d.active)return;
+    if(d.ghost)d.ghost.remove();
+    d.el.classList.remove("dragging-src");
+    if(!cancel){
+      var t=document.elementFromPoint(e.clientX,e.clientY);
+      var tp=t&&t.closest(".person"),tg=t&&t.closest(".group");
+      if(tp&&Number(tp.getAttribute("data-id"))!==d.id){
+        swap(d.id,Number(tp.getAttribute("data-id")));
+      }else if(tg&&!tp){
+        moveTo(d.id,Number(tg.getAttribute("data-group")));
+      }
+    }
+    // Klick nach Drag unterdrücken
+    suppressClick=true;setTimeout(function(){suppressClick=false;},0);
+    state.selected=null;
+    render();
+  }
+  var suppressClick=false;
+  window.addEventListener("pointerup",function(e){endDrag(e,false);});
+  window.addEventListener("pointercancel",function(e){endDrag(e,true);});
+
+  // Klick (ohne Drag) = Auswahl
+  els.content.addEventListener("click",function(e){
+    if(suppressClick)return;
+    var p=e.target.closest(".person");
+    if(p){handleActivatePerson(Number(p.getAttribute("data-id")));return;}
+    var g=e.target.closest(".group");
+    if(g&&state.selected!==null)handleActivateGroup(Number(g.getAttribute("data-group")));
+  });
+  // Verhindert Textmarkierung/Scrollen beim Ziehen auf Touch
+  els.content.addEventListener("dragstart",function(e){e.preventDefault();});
+
+  /* ---------- Anwesenheit (Overlay) ---------- */
+  function renderAttendance(){
+    els.grid.innerHTML="";
+    if(!state.people.length){
+      els.grid.innerHTML='<p style="color:var(--muted)">Es ist noch keine Namensliste geladen.</p>';return;
+    }
+    state.people.forEach(function(p){
+      var b=document.createElement("button");
+      b.className="att"+(p.present?"":" absent");
+      b.setAttribute("aria-pressed",p.present?"false":"true");
+      b.setAttribute("data-id",p.id);
+      var n=document.createElement("span");n.textContent=p.name;
+      var t=document.createElement("span");t.className="tag";t.textContent=p.present?"anwesend":"abwesend";
+      b.appendChild(n);b.appendChild(t);
+      els.grid.appendChild(b);
+    });
+  }
+  els.grid.addEventListener("click",function(e){
+    var b=e.target.closest(".att");if(!b)return;
+    var id=Number(b.getAttribute("data-id")),p=byId(id);
+    p.present=!p.present;
+    if(state.drawn){
+      if(!p.present){removeFromAll(id);if(state.selected===id)state.selected=null;}
+      else{ if(!locate(id)) state.unassigned.push(id); }
+    }
+    renderAttendance();render();
+  });
+  els.allPresent.addEventListener("click",function(){
+    state.people.forEach(function(p){
+      if(!p.present){p.present=true;if(state.drawn&&!locate(p.id))state.unassigned.push(p.id);}
+    });
+    renderAttendance();render();
+  });
+  function openOv(){
+    if(!state.people.length){showMsg("err","Bitte zuerst eine Namensliste (.txt) öffnen.");return;}
+    renderAttendance();els.overlay.classList.add("show");els.close.focus();
+  }
+  function closeOv(){els.overlay.classList.remove("show");els.att.focus();}
+  els.att.addEventListener("click",openOv);
+  els.close.addEventListener("click",closeOv);
+  els.overlay.addEventListener("click",function(e){if(e.target===els.overlay)closeOv();});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&els.overlay.classList.contains("show"))closeOv();
+  });
+
+  /* ---------- Drucken ---------- */
+  els.print.addEventListener("click",function(){
+    if(!state.drawn||!state.groups.length){showMsg("warn","Es gibt noch keine Gruppeneinteilung zum Drucken.");return;}
+    window.print();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
