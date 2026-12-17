@@ -51,7 +51,7 @@
   .fortschritt{height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;margin-top:8px}
   .fortschritt div{height:100%;background:linear-gradient(90deg,var(--rot),var(--gold));transition:width .4s}
   @media(max-width:750px){.antworten{grid-template-columns:1fr}#frageText{font-size:1.3rem}}
-  #navleiste{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);padding:10px 14px;margin:-20px -20px 16px;backdrop-filter:blur(6px)}
+  #navleiste{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(242,193,78,.4);padding:10px 14px;margin:-20px -20px 16px;backdrop-filter:blur(6px)}
   #navleiste .gruppe{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #navleiste button{font-size:.95rem;padding:8px 14px;border-radius:10px}
   #navleiste select{font-size:.95rem;padding:7px;max-width:260px;width:auto}
@@ -135,7 +135,8 @@ Team Glühwein (alkoholfrei)</textarea>
           <option value="optional">Optional – Spielleitung entscheidet pro Frage</option>
           <option value="ende">Erst bei der Endauswertung zeigen</option>
         </select>
-        <p class="fh-regeltext">🕵️ Alle Gruppen notieren ihre Antwort auf Papier. Pro Frage wird eine Gruppe als „Fährtenleger“ ausgelost und präsentiert den anderen eine Lösung – richtig oder falsch –, um sie in die Irre zu führen. Jede richtige Antwort bringt 1 Punkt; der Fährtenleger bekommt 2 Punkte, wenn er selbst richtig liegt und die Verwirrung gelingt – liegt er falsch, bekommt er 0. Am Ende werden alle Antworten in eine Auswertungstabelle eingetragen.</p>
+        <p class="fh-regeltext">🕵️ Alle Gruppen notieren ihre Antwort auf Papier. Pro Frage wird eine Gruppe als „Fährtenleger“ ausgelost und präsentiert den anderen eine Lösung – richtig oder falsch –, um sie in die Irre zu führen. Jede richtige Antwort bringt 1 Punkt; der Fährtenleger bekommt 2 Punkte, wenn er selbst richtig liegt und die Verwirrung gelingt – liegt er falsch, bekommt er 0. Am Ende werden alle Antworten in eine Auswertungstabelle eingetragen.<br>
+        &nbsp;<br></p>
       </div>
       <p style="opacity:.8" id="glockenText">🔔 Jede 5. Frage ist eine <b>Goldene Glocke</b> und zählt doppelt.</p>
       <p style="opacity:.8"><input type="checkbox" id="mischen" checked style="width:auto"> Fragen zufällig mischen</p>
@@ -798,4 +799,3 @@ addEventListener("keydown", e=>{
 </script>
 </body>
 </html>
-
