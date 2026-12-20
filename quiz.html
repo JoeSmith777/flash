@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz-Startseite</title>
+<style>
+  :root{
+    --eu-blau:#0033cc;
+    --eu-gold:#ffd500;
+    --xmas-rot:#ff1e3c;
+    --xmas-gruen:#00c853;
+    --text:#1f2937;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--text);
+    background:linear-gradient(135deg,#ff006e,#8338ec,#3a86ff,#06d6a0,#ffbe0b);
+    background-size:400% 400%;
+    animation:bgShift 12s ease infinite;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow-x:hidden;
+  }
+  @keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  /* Schnee & Sterne */
+  .fx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .snow{position:absolute;top:-20px;color:#fff;text-shadow:0 0 8px #fff;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(110vh) translateX(60px) rotate(360deg)}}
+  .spark{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px #ffd500;animation:twinkle 1.5s infinite ease-in-out}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}
+
+  .container{position:relative;z-index:2;width:min(94%,680px);text-align:center;padding:30px 16px}
+
+  .logo{font-size:72px;display:inline-block;animation:wobble 2s ease-in-out infinite}
+  @keyframes wobble{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
+
+  h1{
+    font-size:clamp(2.4rem,7vw,4rem);
+    margin:8px 0 6px;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    background:linear-gradient(90deg,#ffd500,#ff006e,#00f5d4,#ffd500);
+    background-size:300% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:rainbow 4s linear infinite;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));
+  }
+  @keyframes rainbow{to{background-position:300% center}}
+
+  .subtitle{
+    display:inline-block;
+    background:#fff;color:#ff006e;
+    padding:8px 18px;border-radius:999px;
+    font-weight:800;margin:0 0 36px;
+    box-shadow:0 6px 0 #ffd500;
+    transform:rotate(-2deg);
+  }
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media (max-width:560px){.cards{grid-template-columns:1fr}}
+
+  .card{
+    position:relative;display:flex;flex-direction:column;align-items:center;
+    padding:34px 22px 30px;
+    border-radius:26px;
+    background:#fff;
+    text-decoration:none;color:var(--text);
+    border:5px solid var(--accent);
+    box-shadow:0 0 0 0 var(--accent),0 12px 0 var(--accent);
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+    animation:float 3.5s ease-in-out infinite;
+    overflow:hidden;
+  }
+  .card:nth-child(2){animation-delay:-1.7s}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+  .card:hover{transform:scale(1.07) rotate(-2deg);box-shadow:0 0 30px 6px var(--accent),0 12px 0 var(--accent)}
+  .card:active{transform:scale(.97);box-shadow:0 4px 0 var(--accent)}
+
+  /* Glanz-Streifen beim Hover */
+  .card::after{
+    content:"";position:absolute;top:-50%;left:-75%;width:50%;height:200%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);
+    transform:rotate(25deg);transition:left .6s ease;
+  }
+  .card:hover::after{left:125%}
+
+  .card .icon{font-size:60px;margin-bottom:10px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .card:hover .icon{transform:rotate(360deg) scale(1.2)}
+  .card h2{margin:0 0 8px;font-size:1.7rem;font-weight:900;color:var(--accent);text-transform:uppercase}
+  .card p{margin:0 0 20px;font-size:1rem;color:#374151;line-height:1.45}
+  .card .cta{
+    padding:12px 26px;border-radius:999px;
+    background:var(--accent);color:#fff;font-weight:900;font-size:1rem;
+    text-transform:uppercase;letter-spacing:1px;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--accent)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+
+  .eu{--accent:var(--eu-blau)}
+  .xmas{--accent:var(--xmas-rot)}
+  .eu .icon{filter:drop-shadow(0 0 8px var(--eu-gold))}
+  .xmas .icon{filter:drop-shadow(0 0 8px var(--xmas-gruen))}
+
+  footer{position:relative;z-index:2;margin-top:34px;color:#fff;font-weight:700;font-size:1rem;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+
+  /* Konfetti */
+  .confetti{position:fixed;width:10px;height:14px;z-index:5;pointer-events:none;animation:cfall 1.6s ease-out forwards}
+  @keyframes cfall{to{transform:translate(var(--dx),110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="fx" id="fx"></div>
+
+<main class="container">
+  <div class="logo">🎄🇪🇺✨</div>
+  <h1>Weihnachten!</h1>
+  <p class="subtitle">Heute: Rückblick und Ausblick!</p>
+
+  <section class="cards">
+    <a class="card eu" href="https://shorturl.at/hjgGv" target="_blank">
+      <div class="icon">⭐</div>
+      <h2>EU-Quiz</h2>
+      <p>Alles, was wir so hatten :)</p>
+      <span class="cta">Jetzt starten</span>
+    </a>
+
+    <a class="card xmas" href="https://joesmith777.github.io/flash/diplomat.html" target="_blank">
+      <div class="icon">🎁</div>
+      <h2>Weihnachtsquiz</h2>
+      <p>Mit Fragen aus denm Einstellungstests des diplomatischen Dienstes.</p>
+      <span class="cta">Jetzt starten</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+  const fx = document.getElementById('fx');
+  const flakes = ['❄','❅','❆','✦','✧'];
+
+  // Schneeflocken
+  for (let i = 0; i < 60; i++) {
+    const f = document.createElement('div');
+    f.className = 'snow';
+    f.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+    f.style.left = Math.random()*100 + 'vw';
+    f.style.fontSize = (Math.random()*16 + 10) + 'px';
+    f.style.animationDuration = (Math.random()*9 + 7) + 's';
+    f.style.animationDelay = (Math.random()*10) + 's';
+    fx.appendChild(f);
+  }
+
+  // Funkelnde Sterne
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    s.style.animationDelay = (Math.random()*2) + 's';
+    fx.appendChild(s);
+  }
+
+  // Konfetti beim Klick auf eine Karte
+  const farben = ['#ffd500','#ff006e','#00f5d4','#3a86ff','#8338ec','#06d6a0'];
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', e => {
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = e.clientX + 'px';
+        c.style.top = e.clientY + 'px';
+        c.style.background = farben[Math.floor(Math.random()*farben.length)];
+        c.style.setProperty('--dx', (Math.random()*600 - 300) + 'px');
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1700);
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
